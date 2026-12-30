@@ -5,7 +5,7 @@
 
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { pbkdf2Sync, randomBytes } from "node:crypto";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
@@ -312,6 +312,62 @@ function logOwnerAccountStatus() {
     console.log("");
   } catch {}
 }
+
+// Permanent owner seed from environment variables. On hosts with an
+// ephemeral filesystem (for example Render's free tier) the SQLite file
+// is wiped on every deploy/restart, which used to delete the owner
+// account and make the owner password "incorrect". If OWNER_EMAIL and
+// OWNER_PASSWORD are set in the hosting environment and no admin exists
+// in the database, the owner/admin account is created automatically on
+// start, so the same email + password keep working after every restart.
+// The password is stored only as a PBKDF2 hash (same parameters as
+// sign-up in actions.ts) and is never printed in the logs. If an admin
+// already exists, nothing is changed. To change a forgotten owner
+// password, update OWNER_PASSWORD in the hosting environment and
+// redeploy/restart with a fresh database, or use the recovery code.
+function seedOwnerFromEnv() {
+  const email = (process.env.OWNER_EMAIL || "").trim().toLowerCase();
+  const password = process.env.OWNER_PASSWORD || "";
+  if (!email && !password) return;
+  try {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
+      console.log("OWNER SEED: OWNER_EMAIL / OWNER_PASSWORD are not valid");
+      console.log("(valid email and a password of at least 6 characters");
+      console.log("are required) — owner account was not created.");
+      return;
+    }
+    const admin = sqlite
+      .prepare("SELECT id FROM users WHERE is_admin = 1 LIMIT 1")
+      .get() as { id?: number } | undefined;
+    if (admin?.id) return; // an admin already exists — change nothing
+    const salt = randomBytes(16).toString("hex");
+    const passwordHash = pbkdf2Sync(password, Buffer.from(salt, "hex"), 120_000, 32, "sha256").toString("hex");
+    const existing = sqlite
+      .prepare("SELECT id FROM users WHERE email = ? LIMIT 1")
+      .get(email) as { id?: number } | undefined;
+    if (existing?.id) {
+      // The email was registered as a normal user before the database was
+      // wiped/promoted: make it the owner with the env password.
+      sqlite
+        .prepare("UPDATE users SET password_hash = ?, salt = ?, is_admin = 1 WHERE id = ?")
+        .run(passwordHash, salt, existing.id);
+    } else {
+      const name = (process.env.OWNER_NAME || "Owner").trim().slice(0, 80) || "Owner";
+      sqlite
+        .prepare(
+          "INSERT INTO users (name, email, password_hash, salt, is_admin, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+        )
+        .run(name, email, passwordHash, salt, Date.now());
+    }
+    console.log("OWNER SEED: owner/admin account created from environment");
+    console.log("variables for " + email + ". Sign in at /ah-admin-panel");
+    console.log("with OWNER_EMAIL and OWNER_PASSWORD.");
+  } catch {
+    console.log("OWNER SEED: could not create the owner account from");
+    console.log("environment variables. Check OWNER_EMAIL/OWNER_PASSWORD.");
+  }
+}
+seedOwnerFromEnv();
 
 server.listen(PORT, () => {
   console.log("==================================================");

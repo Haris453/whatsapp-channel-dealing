@@ -23,6 +23,27 @@ npm start              # node --experimental-sqlite server.mjs (Node 22.5+)
 
 Then open the site in your browser: http://localhost:3000
 
+## Permanent Owner Account (Recommended on Render Free)
+
+Render Free par database file har deploy/restart par ur jati hai, is liye
+owner account bhi khatam ho jata tha aur password "incorrect" aata tha.
+Is ka permanent hal ye hai:
+
+1. Render dashboard kholo → apni service **ah-whatsapp-channel-dealing**
+   par click karo → **Environment** par jao.
+2. Ye do variables add karo (values khud choose karo, kisi ko mat bhejo):
+   - `OWNER_EMAIL` — tumhari owner email
+   - `OWNER_PASSWORD` — tumhara owner password (kam se kam 6 characters)
+3. **Save** karo — Render khud dobara deploy kar dega.
+4. Us ke baad har restart/deploy par server owner/admin account khud bana
+   dega (agar admin pehle se maujood ho to kuch nahi badlega). Bas
+   `/ah-admin-panel` par isi email aur password se sign in karo.
+5. Password bhool jao to Environment mein `OWNER_PASSWORD` badal kar
+   dobara deploy kar do — naya password chal jayega.
+
+Password sirf hash ho kar store hota hai aur logs mein kabhi nahi aata.
+Logs mein sirf `OWNER ACCOUNT EMAIL: ...` wali line aati hai.
+
 ## Becoming the Administrator (First-Time Setup)
 
 1. Set `ADMIN_SETUP_CODE` to a private code of your own choosing in `.env`
