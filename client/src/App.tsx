@@ -1,5 +1,5 @@
 // AH WhatsApp Channel Dealing — dark premium marketplace with the AH logo.
-// Roman English / Roman Urdu UI. Email-only contact, no phone number,
+// Professional English UI. Email-only contact, no phone number,
 // no bug/crash anything; Telegram Bot = legitimate bots only.
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -43,8 +43,13 @@ import logoImg from "./assets/logo";
 
 const FIELDS = actionFields<Actions>();
 const CONTACT_EMAIL = "up14042006@gmail.com";
-// Admin Panel sirf is alag direct path par khulta hai. Main website ke
-// kisi menu, button ya dashboard se admin ka koi link nahi milta.
+// Official WhatsApp channel ("Daily Journal"). Paste the real channel link
+// here (for example "https://whatsapp.com/channel/XXXX") and the Follow
+// button below activates automatically. Leave empty until the owner
+// provides the link — never invent a channel URL.
+const DAILY_JOURNAL_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb9Kyj3IyPtXcnKrWe0x";
+// The Admin Panel opens only at this separate direct path. It is never
+// linked from any menu, button, or dashboard on the main website.
 const ADMIN_PATH = "/ah-admin-panel";
 const IS_ADMIN_PATH =
   typeof window !== "undefined" && window.location.pathname.replace(/\/+$/, "") === ADMIN_PATH;
@@ -88,7 +93,7 @@ const fmtDate = (iso: string) =>
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border)] bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--dim)]/70 outline-none transition focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20";
-const labelCls = "mb-1.5 block text-xs font-semibold tracking-wide text-[var(--dim)]";
+const labelCls = "mb-1.5 block text-[11px] font-bold tracking-[0.08em] text-[var(--dim)] uppercase";
 const btnPrimary =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 px-5 py-2.5 font-display text-sm font-bold text-[#03130a] transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 const btnGhost =
@@ -187,28 +192,28 @@ function ListingCard({
 
 const FAQS = [
   {
-    q: "Channel kaise khareedun?",
-    a: "Marketplace se channel cart mein add karein, checkout par order place karein, phir email par deal confirm hogi. Payment aur admin access ka tareeqa email par clear kiya jata hai.",
+    q: "How do I buy a channel?",
+    a: "Add the channel to your cart in the Marketplace and place your order at checkout. We then confirm the deal by email, where the payment method and admin-access transfer process are explained clearly.",
   },
   {
-    q: "Apna channel bechna hai, kya karun?",
-    a: "Sell Your Channel form bharein — channel ka naam, followers aur apni price likhein. Hum email par jawab dein ge aur listing marketplace mein laga dein ge.",
+    q: "I want to sell my channel. What should I do?",
+    a: "Complete the Sell Your Channel form with your channel name, follower count, and asking price. We will reply by email and, once agreed, publish your listing in the Marketplace.",
   },
   {
-    q: "Promotion package mein kya milta hai?",
-    a: "Har package mein bade channels par aap ke channel ki post hoti hai. Package ke hisaab se din, channels ki tadaad aur report shamil hoti hai. Details har package card par likhi hoti hain.",
+    q: "What is included in a promotion package?",
+    a: "Each package promotes your channel with posts on larger channels. Depending on the package, it includes a set number of days, channels, and a results report. Full details are shown on each package card.",
   },
   {
-    q: "Kya aap OTP ya verification code mangte hain?",
-    a: "Kabhi nahi. Hum OTP, PIN ya verification code kabhi nahi mangte. Jo bhi code mange, wo scam hai — foran block karein. Apni account safety ke liye two-step verification hamesha on rakhein.",
+    q: "Will you ever ask for my OTP or verification code?",
+    a: "Never. We will never ask for your OTP, PIN, or verification code. Anyone who asks for a code is running a scam — block them immediately. For your account safety, always keep two-step verification switched on.",
   },
   {
-    q: "Telegram Bot service mein kya banta hai?",
-    a: "Sirf legitimate bots: welcome bot, auto-reply bot, order lene wala bot waghera — aap ke group, channel ya business ke liye. Koi spam ya ghalat istemal wala bot nahi banta.",
+    q: "What kind of Telegram bots do you build?",
+    a: "Only legitimate bots — such as welcome bots, auto-reply bots, and order-taking bots — for your group, channel, or business. We do not build spam bots or bots for misuse.",
   },
   {
-    q: "Contact kaise karun?",
-    a: `Sirf email par: ${CONTACT_EMAIL} — order, sell request ya kisi bhi sawal ke liye email karein, jawab email par hi milega.`,
+    q: "How do I contact you?",
+    a: `By email only: ${CONTACT_EMAIL}. Email us about an order, a sell request, or any question, and we will reply by email.`,
   },
 ];
 
@@ -345,7 +350,7 @@ export function App() {
 
   const addToCart = (l: Listing) => {
     setCart((c) => ({ ...c, [l.id]: Math.min(10, (c[l.id] ?? 0) + 1) }));
-    showToast(`Cart mein add ho gaya: ${l.title}`);
+    showToast(`Added to cart: ${l.title}`);
   };
   const buyNow = (l: Listing) => {
     setCart((c) => ({ ...c, [l.id]: Math.max(1, c[l.id] ?? 0) }));
@@ -374,7 +379,7 @@ export function App() {
     setAuthOpen(false);
     void qc.invalidateQueries({ queryKey: ["me"] });
     if (IS_ADMIN_PATH) {
-      showToast(`Khush amdeed, ${res.user.name}!`);
+      showToast(`Welcome, ${res.user.name}!`);
       return;
     }
     if (res.popup.enabled && (res.popup.title || res.popup.bodyText)) {
@@ -383,7 +388,7 @@ export function App() {
       setView("dashboard");
       window.scrollTo({ top: 0 });
     }
-    showToast(`Khush amdeed, ${res.user.name}!`);
+    showToast(`Welcome, ${res.user.name}!`);
   };
 
   const signOut = useMutation({
@@ -398,7 +403,7 @@ export function App() {
       }
       setView("home");
       void qc.invalidateQueries({ queryKey: ["me"] });
-      showToast("Sign out ho gaya. Phir milenge!");
+      showToast("You have been signed out. See you soon!");
     },
   });
 
@@ -423,50 +428,50 @@ export function App() {
     {
       key: "channels",
       label: "Channels Buy & Sell",
-      desc: "Ready channels khareedein, apna channel bechein",
+      desc: "Buy ready-made channels or sell your own",
       icon: <ShoppingBag className="h-7 w-7" />,
       onClick: () => goCategory("channels"),
     },
     {
       key: "promotion",
       label: "Promotion",
-      desc: "Bade channels par promotion, followers barhayein",
+      desc: "Get promoted on larger channels and grow your followers",
       icon: <Megaphone className="h-7 w-7" />,
       onClick: () => scrollToId("promotion"),
     },
     {
       key: "whatsapp-services",
       label: "WhatsApp Services",
-      desc: "Channel setup, growth aur business services",
+      desc: "Channel setup, growth, and business services",
       icon: <MessageCircle className="h-7 w-7" />,
       onClick: () => scrollToId("services"),
     },
     {
       key: "telegram-bot",
       label: "Telegram Bot",
-      desc: "Welcome, auto-reply aur order bots banwayein",
+      desc: "Welcome, auto-reply, and order bots, built for you",
       icon: <Bot className="h-7 w-7" />,
       onClick: () => scrollToId("telegram-bot"),
     },
     {
       key: "safety",
       label: "Account Safety",
-      desc: "Scam se bachein, account mehfooz rakhein",
+      desc: "Avoid scams and keep your account secure",
       icon: <ShieldCheck className="h-7 w-7" />,
       onClick: () => scrollToId("safety"),
     },
     {
       key: "blog",
       label: "Blog",
-      desc: "Guides, tips aur dealing ki maloomat",
+      desc: "Guides, tips, and dealing advice",
       icon: <Newspaper className="h-7 w-7" />,
       onClick: () => scrollToId("blog"),
     },
   ];
 
   // ---------- Separate admin path (/ah-admin-panel) ----------
-  // Ye page main website se kahin link nahi hai; sirf direct path likhne
-  // se khulta hai, aur andar bhi sign-in + admin role lazmi hai.
+  // This page is never linked from the main website; it opens only via
+  // the direct path, and sign-in plus the admin role are still required.
   if (IS_ADMIN_PATH) {
     return (
       <div className="bubbles min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -492,7 +497,7 @@ export function App() {
         </header>
 
         {token && me.isPending ? (
-          <p className="py-20 text-center text-[var(--dim)]">Check ho raha hai…</p>
+          <p className="py-20 text-center text-[var(--dim)]">Verifying your session…</p>
         ) : !user ? (
           <main className="mx-auto max-w-md px-4 py-14">
             <div className={`${cardCls} pop-in p-6 text-center sm:p-8`}>
@@ -504,8 +509,9 @@ export function App() {
               <h1 className="font-display mt-5 text-2xl font-extrabold">
                 Admin <span className="grad-text">Sign In</span>
               </h1>
-              <p className="mt-2 text-sm text-[var(--dim)]">
-                Ye sirf website owner ke liye hai. Apne admin account se sign in karein.
+              <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+                Restricted area — this sign-in is for the website owner only. Please sign in with your
+                administrator account to manage listings, orders, and site content.
               </p>
               <button
                 type="button"
@@ -515,7 +521,7 @@ export function App() {
                   setAuthOpen(true);
                 }}
               >
-                <UserIcon className="h-4 w-4" /> Sign In Karein
+                <UserIcon className="h-4 w-4" /> Sign In as Administrator
               </button>
               <button
                 type="button"
@@ -525,8 +531,13 @@ export function App() {
                   setAuthOpen(true);
                 }}
               >
-                Owner Account Banayein
+                Create Owner Account
               </button>
+              <p className="mt-5 border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--dim)]">
+                First time here? Create your owner account, then sign in and enter your private
+                one-time setup code to activate administrator access. Never share that code with
+                anyone.
+              </p>
             </div>
           </main>
         ) : !user.isAdmin ? (
@@ -534,9 +545,10 @@ export function App() {
             <div className={`${cardCls} pop-in p-6 text-center sm:p-8`} role="alert">
               <Lock className="mx-auto h-10 w-10 text-red-300" />
               <h1 className="font-display mt-4 text-2xl font-extrabold">Access Denied</h1>
-              <p className="mt-2 text-sm text-[var(--dim)]">
-                {user.email} ko admin access nahi hai. Agar aap website ke owner hain to neeche apna
-                private one-time setup code lagayein.
+              <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+                The account <span className="font-semibold text-[var(--text)]">{user.email}</span> does not
+                have administrator access. If you are the website owner, enter your private one-time
+                setup code below to activate admin access for this account.
               </p>
             </div>
             <AdminSetupCard token={token} onClaimed={() => void qc.invalidateQueries({ queryKey: ["me"] })} />
@@ -620,7 +632,7 @@ export function App() {
               type="button"
               className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-white/[0.03] transition hover:border-emerald-400/60"
               onClick={() => setCartOpen(true)}
-              aria-label={`Cart kholein, ${cartCount} items`}
+              aria-label={`Open cart, ${cartCount} items`}
             >
               <ShoppingCart className="h-5 w-5" />
               {cartCount > 0 && (
@@ -677,7 +689,7 @@ export function App() {
             <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-10 lg:grid-cols-2 lg:pt-20 lg:pb-16">
               <div className="reveal revealed">
                 <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-emerald-200">
-                  <Sparkles className="h-3.5 w-3.5" /> Pakistan ka professional channel marketplace
+                  <Sparkles className="h-3.5 w-3.5" /> Pakistan’s professional channel marketplace
                 </p>
                 <h1 className="font-display mt-5 text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
                   WhatsApp Channels
@@ -685,23 +697,24 @@ export function App() {
                   <span className="grad-text">Buy, Sell &amp; Promote</span>
                 </h1>
                 <p className="mt-5 max-w-xl text-base text-[var(--dim)] sm:text-lg">
-                  Ready-made channels khareedein, apna channel achi price par bechein, aur promotion se
-                  followers barhayein — sab kuch ek hi professional jagah, email par confirm deal ke saath.
+                  Buy ready-made channels, sell your channel at a fair price, and grow your followers
+                  with professional promotion — all in one trusted marketplace, with every deal
+                  confirmed in writing by email.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <button type="button" className={`${btnPrimary} glow-pulse px-7 py-3 text-base`} onClick={() => scrollToId("marketplace")}>
-                    <ShoppingBag className="h-5 w-5" /> Marketplace Dekhein
+                    <ShoppingBag className="h-5 w-5" /> Browse the Marketplace
                   </button>
                   <button type="button" className={`${btnGhost} px-7 py-3 text-base`} onClick={() => scrollToId("sell")}>
-                    <TrendingUp className="h-5 w-5" /> Channel Bechna Hai
+                    <TrendingUp className="h-5 w-5" /> Sell Your Channel
                   </button>
                 </div>
                 <div className="mt-8 flex flex-wrap gap-2.5">
                   {[
-                    `${listings.filter((l) => !l.isSample).length} asal listings`,
-                    listings.some((l) => l.isSample) ? "Sample listings wazeh marked" : "6 categories",
-                    "Email par deal confirm",
-                    "OTP kabhi nahi mangte",
+                    `${listings.filter((l) => !l.isSample).length} live listings`,
+                    listings.some((l) => l.isSample) ? "Sample listings clearly marked" : "6 categories",
+                    "Every deal confirmed by email",
+                    "We never ask for your OTP",
                   ].map((chip) => (
                     <span
                       key={chip}
@@ -722,7 +735,7 @@ export function App() {
                 </div>
                 <div className="floaty absolute -top-3 -left-2 rounded-2xl border border-emerald-400/40 bg-[#0b1512]/95 px-4 py-2.5 shadow-xl sm:-left-6">
                   <p className="text-[11px] tracking-widest text-[var(--dim)] uppercase">Promotion</p>
-                  <p className="font-display text-sm font-extrabold text-emerald-300">Followers Grow Karein</p>
+                  <p className="font-display text-sm font-extrabold text-emerald-300">Grow Your Followers</p>
                 </div>
                 <div
                   className="floaty absolute -right-2 -bottom-3 rounded-2xl border border-amber-400/40 bg-[#0b1512]/95 px-4 py-2.5 shadow-xl sm:-right-4"
@@ -754,8 +767,8 @@ export function App() {
           <section className="mx-auto max-w-7xl px-4 py-14">
             <SectionHeading
               kicker="Categories"
-              title="Kya chahiye aap ko?"
-              sub="Shopping style tiles — apni category choose karein aur seedha wahan pohanch jayein."
+              title="What Are You Looking For?"
+              sub="Choose a category below and go straight to the service you need."
             />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {categoryTiles.map((tile, i) => (
@@ -773,7 +786,7 @@ export function App() {
                   <span className="font-display mt-4 block text-base font-extrabold sm:text-lg">{tile.label}</span>
                   <span className="mt-1 block text-sm text-[var(--dim)]">{tile.desc}</span>
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-emerald-300">
-                    Dekhein <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                    Explore <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                   </span>
                 </button>
               ))}
@@ -786,7 +799,7 @@ export function App() {
               <SectionHeading
                 kicker="Marketplace"
                 title="Channels & Services"
-                sub="Search karein, category filter lagayein, price sort karein — cart mein add karke order place karein."
+                sub="Search, filter by category, and sort by price — then add to cart and place your order."
               />
               <div className="reveal mb-6 flex flex-col gap-3">
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -794,7 +807,7 @@ export function App() {
                     <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4.5 w-4.5 -translate-y-1/2 text-[var(--dim)]" />
                     <input
                       className={`${inputCls} pl-10`}
-                      placeholder="Channel ya service search karein…"
+                      placeholder="Search channels and services…"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       aria-label="Marketplace search"
@@ -804,17 +817,17 @@ export function App() {
                     className={`${inputCls} sm:w-52`}
                     value={sort}
                     onChange={(e) => setSort(e.target.value as typeof sort)}
-                    aria-label="Price sort"
+                    aria-label="Sort by price"
                   >
-                    <option value="new">Sort: Sab se naye</option>
-                    <option value="low">Price: Kam se zyada</option>
-                    <option value="high">Price: Zyada se kam</option>
+                    <option value="new">Sort: Newest first</option>
+                    <option value="low">Price: Low to high</option>
+                    <option value="high">Price: High to low</option>
                   </select>
                 </div>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Category filter">
                   {(
                     [
-                      ["all", "Sab Kuch"],
+                      ["all", "All Categories"],
                       ["channels", "Channels Buy & Sell"],
                       ["promotion", "Promotion"],
                       ["whatsapp-services", "WhatsApp Services"],
@@ -839,21 +852,21 @@ export function App() {
               </div>
 
               {site.isPending ? (
-                <p className="py-16 text-center text-[var(--dim)]">Listings load ho rahi hain…</p>
+                <p className="py-16 text-center text-[var(--dim)]">Loading listings…</p>
               ) : site.isError ? (
                 <div className="py-16 text-center">
-                  <p className="text-[var(--dim)]">Listings load nahi ho sakin.</p>
+                  <p className="text-[var(--dim)]">We could not load the listings. Please check your connection and try again.</p>
                   <button type="button" className={`${btnPrimary} mt-4`} onClick={() => void site.refetch()}>
-                    Dobara Try Karein
+                    Try Again
                   </button>
                 </div>
               ) : filtered.length === 0 ? (
                 <div className="reveal revealed rounded-3xl border border-dashed border-[var(--border)] py-16 text-center">
                   <Package className="mx-auto h-10 w-10 text-[var(--dim)]" />
-                  <p className="font-display mt-3 text-lg font-bold">Is search mein kuch nahi mila</p>
-                  <p className="mt-1 text-sm text-[var(--dim)]">Search ya category badal kar dekhein, ya email par apni demand bhejein.</p>
+                  <p className="font-display mt-3 text-lg font-bold">No results found</p>
+                  <p className="mt-1 text-sm text-[var(--dim)]">Try a different search or category, or email us with what you are looking for.</p>
                   <a className={`${btnPrimary} mt-5`} href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Channel demand")}`}>
-                    <Mail className="h-4 w-4" /> Email Karein
+                    <Mail className="h-4 w-4" /> Email Us
                   </a>
                 </div>
               ) : (
@@ -871,7 +884,7 @@ export function App() {
             <SectionHeading
               kicker="Promotion"
               title="Promotion Packages"
-              sub="Apne channel ko bade channels par promote karein aur asal followers barhayein."
+              sub="Promote your channel on larger, established channels and gain genuine followers."
             />
             <div className="grid gap-4 md:grid-cols-3">
               {listings
@@ -888,7 +901,7 @@ export function App() {
                     )}
                     <Megaphone className="h-8 w-8 text-emerald-300" />
                     <h3 className="font-display mt-3 text-xl font-extrabold">{l.title}</h3>
-                    {l.isSample && <p className="mt-1 text-xs font-bold text-amber-300">Sample package — asal rates jald lag jayenge</p>}
+                    {l.isSample && <p className="mt-1 text-xs font-bold text-amber-300">Sample package — live rates coming soon</p>}
                     <p className="font-display mt-3 text-3xl font-extrabold text-[var(--gold)]">
                       {rs(l.pricePkr)}
                       <span className="ml-2 text-sm font-semibold text-[var(--dim)]">/ {l.followers || "package"}</span>
@@ -905,7 +918,7 @@ export function App() {
                         ))}
                     </ul>
                     <button type="button" className={`${btnPrimary} mt-6 w-full`} onClick={() => buyNow(l)} aria-label={`Choose package: ${l.title}`}>
-                      Package Choose Karein <ArrowRight className="h-4 w-4" />
+                      Choose This Package <ArrowRight className="h-4 w-4" />
                     </button>
                   </article>
                 ))}
@@ -918,7 +931,7 @@ export function App() {
               <SectionHeading
                 kicker="WhatsApp Services"
                 title="Channel Services"
-                sub="Setup se growth tak — professional services apne channel aur business ke liye."
+                sub="From setup to growth — professional services for your channel and your business."
               />
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {listings
@@ -931,8 +944,8 @@ export function App() {
               <div id="telegram-bot" className="scroll-mt-28 pt-16">
                 <SectionHeading
                   kicker="Telegram Bot"
-                  title="Apna Telegram Bot Banwayein"
-                  sub="Welcome bot, auto-reply aur order bot — sirf legitimate bots, aap ke group, channel ya business ke liye."
+                  title="Get Your Own Telegram Bot"
+                  sub="Welcome bots, auto-reply bots, and order bots — legitimate bots only, built for your group, channel, or business."
                 />
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {listings
@@ -942,15 +955,15 @@ export function App() {
                     ))}
                   <article className={`${cardCls} reveal flex flex-col justify-center p-6`}>
                     <Bot className="h-8 w-8 text-sky-300" />
-                    <h3 className="font-display mt-3 text-lg font-extrabold">Custom bot chahiye?</h3>
+                    <h3 className="font-display mt-3 text-lg font-extrabold">Need a custom bot?</h3>
                     <p className="mt-2 flex-1 text-sm text-[var(--dim)]">
-                      Apni zaroorat email par likh kar bhejein — hum bot ki details aur price email par bata dein ge.
+                      Tell us what you need by email, and we will reply with the bot details and a price quote.
                     </p>
                     <a
                       className={`${btnGhost} mt-5`}
                       href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Custom Telegram Bot")}`}
                     >
-                      <Mail className="h-4 w-4" /> Email Par Batayein
+                      <Mail className="h-4 w-4" /> Email Your Requirements
                     </a>
                   </article>
                 </div>
@@ -964,18 +977,18 @@ export function App() {
               <div className="reveal">
                 <p className="font-display text-xs font-bold tracking-[0.25em] text-emerald-300 uppercase">Sell Your Channel</p>
                 <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
-                  Apna Channel <span className="grad-text">Achi Price</span> Par Bechiye
+                  Sell Your Channel at a <span className="grad-text">Fair Price</span>
                 </h2>
                 <p className="mt-4 text-[var(--dim)]">
-                  Form bharein, hum aap ke channel ki details check karke email par jawab dein ge. Deal confirm
-                  hone par channel marketplace mein listing ban kar buyers tak pohanchta hai.
+                  Complete the form and we will review your channel details and reply by email. Once the
+                  deal is agreed, your channel is listed in the Marketplace where buyers can find it.
                 </p>
                 <ul className="mt-6 space-y-3 text-sm">
                   {[
-                    "Koi advance fees nahi — pehle details, phir deal",
-                    "Price aap batate hain, hum buyer dhoondte hain",
-                    "Har deal email par likh kar confirm hoti hai",
-                    "OTP ya verification code kabhi nahi manga jata",
+                    "No advance fees — details first, then the deal",
+                    "You set your price; we find the buyer",
+                    "Every deal is confirmed in writing by email",
+                    "We never ask for your OTP or verification code",
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-2.5">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
@@ -1001,7 +1014,7 @@ export function App() {
               <SectionHeading
                 kicker="Deal Proof"
                 title="Dealing Screenshots"
-                sub="Hamari mukammal deals ke screenshots — taake aap tasalli se deal kar sakein."
+                sub="Screenshots from our completed deals, so you can trade with confidence."
               />
               {gallery.length === 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1013,7 +1026,7 @@ export function App() {
                       <ImageIcon className="h-10 w-10 text-emerald-300/70" />
                       <p className="font-display mt-3 font-bold">Deal Screenshot #{n}</p>
                       <p className="mt-1 text-sm text-[var(--dim)]">
-                        Yahan asal dealing ka screenshot jald lagega.
+                        A screenshot from a completed deal will be posted here soon.
                       </p>
                     </div>
                   ))}
@@ -1046,7 +1059,7 @@ export function App() {
             <SectionHeading
               kicker="Blog"
               title="Guides & Tips"
-              sub="Channel dealing, promotion aur account safety par mukammal guides."
+              sub="In-depth guides on channel dealing, promotion, and account safety."
             />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {blog.map((post) => (
@@ -1066,9 +1079,9 @@ export function App() {
                     type="button"
                     className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-bold text-emerald-300 transition hover:gap-2.5"
                     onClick={() => setBlogReader(post)}
-                    aria-label={`Poora article parhein: ${post.title}`}
+                    aria-label={`Read the full article: ${post.title}`}
                   >
-                    Poora Article Parhein <ArrowRight className="h-4 w-4" />
+                    Read Full Article <ArrowRight className="h-4 w-4" />
                   </button>
                 </article>
               ))}
@@ -1080,7 +1093,7 @@ export function App() {
               aria-label="Advertisement space"
             >
               <p className="text-[10px] font-bold tracking-[0.3em] text-[var(--dim)] uppercase">Advertisement</p>
-              <p className="mt-1 text-xs text-[var(--dim)]">Ye jagah advertisements ke liye rakhi gayi hai.</p>
+              <p className="mt-1 text-xs text-[var(--dim)]">This space is reserved for advertisements.</p>
             </div>
           </section>
 
@@ -1089,30 +1102,30 @@ export function App() {
             <div className="mx-auto max-w-7xl px-4 py-14">
               <SectionHeading
                 kicker="Account Safety"
-                title="Scam Se Bachein, Mehfooz Rahein"
-                sub="Dealing mein sab se ahem cheez aap ke account ki hifazat hai."
+                title="Avoid Scams. Stay Secure."
+                sub="Protecting your account is the most important part of every deal."
               />
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   {
                     icon: <Lock className="h-6 w-6" />,
-                    title: "OTP Kabhi Share Na Karein",
-                    text: "Verification code sirf aap ke liye hai. Hum ya koi asal service kabhi OTP nahi mangti — jo mange, wo scam hai.",
+                    title: "Never Share Your OTP",
+                    text: "Your verification code is for you alone. We — and any genuine service — will never ask for it. Anyone who does is running a scam.",
                   },
                   {
                     icon: <ShieldCheck className="h-6 w-6" />,
-                    title: "Two-Step Verification On Rakhein",
-                    text: "WhatsApp aur Telegram dono par two-step verification PIN laga kar rakhein, aur PIN kisi ko na batayein.",
+                    title: "Keep Two-Step Verification On",
+                    text: "Set a two-step verification PIN on both WhatsApp and Telegram, and never share that PIN with anyone.",
                   },
                   {
                     icon: <Mail className="h-6 w-6" />,
-                    title: "Deal Email Par Confirm Karein",
-                    text: "Price, payment aur admin access — har cheez email par likh kar confirm karein taake saboot maujood rahe.",
+                    title: "Confirm Every Deal by Email",
+                    text: "Confirm the price, payment, and admin-access transfer in writing by email, so there is always a clear record.",
                   },
                   {
                     icon: <BadgeCheck className="h-6 w-6" />,
-                    title: "Pehle Check, Phir Payment",
-                    text: "Channel ke followers, activity aur purani posts pehle dekhein. Jaldi mein payment karne ka dabao scam ki nishani hai.",
+                    title: "Check First, Pay Later",
+                    text: "Review the channel\u2019s followers, activity, and past posts first. Pressure to pay in a hurry is a classic sign of a scam.",
                   },
                 ].map((c) => (
                   <article key={c.title} className={`${cardCls} reveal p-6`}>
@@ -1127,9 +1140,46 @@ export function App() {
             </div>
           </section>
 
+                    {/* ---------- Daily Journal WhatsApp channel ---------- */}
+          <section id="daily-journal" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14">
+            <div className={`${cardCls} reveal relative overflow-hidden p-8 text-center sm:p-12`}>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-transparent to-teal-500/10" />
+              <div className="relative">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/30 bg-emerald-400/10 text-emerald-300">
+                  <Megaphone className="h-7 w-7" />
+                </span>
+                <p className="mt-5 text-[11px] font-bold tracking-[0.3em] text-emerald-300 uppercase">
+                  Our Official WhatsApp Channel
+                </p>
+                <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
+                  Follow <span className="grad-text">Daily Journal</span> on WhatsApp
+                </h2>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--dim)] sm:text-base">
+                  Join our official WhatsApp channel, Daily Journal, for daily updates, new channel
+                  listings, promotion offers, and important announcements — delivered straight to
+                  your WhatsApp.
+                </p>
+                {DAILY_JOURNAL_CHANNEL_URL ? (
+                  <a
+                    href={DAILY_JOURNAL_CHANNEL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${btnPrimary} glow-pulse mt-7 px-7 py-3`}
+                  >
+                    <Megaphone className="h-5 w-5" /> Follow Our WhatsApp Channel
+                  </a>
+                ) : (
+                  <p className="mt-7 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-5 py-3 text-sm font-bold text-emerald-200">
+                    <Megaphone className="h-4 w-4" /> Channel link coming soon
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
           {/* ---------- FAQ ---------- */}
           <section id="faq" className="mx-auto max-w-4xl scroll-mt-24 px-4 py-14">
-            <SectionHeading kicker="FAQ" title="Aksar Poochay Janay Walay Sawal" />
+            <SectionHeading kicker="FAQ" title="Frequently Asked Questions" />
             <div className="space-y-3">
               {FAQS.map((faq, i) => (
                 <div key={faq.q} className={`${cardCls} reveal overflow-hidden`}>
@@ -1161,8 +1211,8 @@ export function App() {
               </p>
             </div>
             <p className="mt-4 max-w-md text-sm text-[var(--dim)]">
-              Channels Buy &amp; Sell, Promotion, WhatsApp Services aur Telegram Bot — professional dealing,
-              email par confirm har deal ke saath.
+              Channels Buy &amp; Sell, Promotion, WhatsApp Services, and Telegram Bots — professional
+              dealing, with every deal confirmed by email.
             </p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
@@ -1170,6 +1220,16 @@ export function App() {
             >
               <Mail className="h-4 w-4" /> {CONTACT_EMAIL}
             </a>
+            {DAILY_JOURNAL_CHANNEL_URL ? (
+              <a
+                href={DAILY_JOURNAL_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-2.5 text-sm font-bold text-emerald-200 transition hover:bg-emerald-400/20 sm:ml-3"
+              >
+                <Megaphone className="h-4 w-4" /> Daily Journal on WhatsApp
+              </a>
+            ) : null}
           </div>
           <nav aria-label="Categories">
             <p className="font-display text-sm font-extrabold tracking-widest text-emerald-300 uppercase">Categories</p>
@@ -1198,8 +1258,8 @@ export function App() {
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-[var(--dim)] sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} AH WhatsApp Channel Dealing. All rights reserved.</p>
             <p>
-              Ye website WhatsApp, Meta ya Telegram se affiliated nahi hai. Tamam trademarks un ke asal
-              malikan ki milkiyat hain.
+              This website is not affiliated with WhatsApp, Meta, or Telegram. All trademarks belong
+              to their respective owners.
             </p>
           </div>
         </div>
@@ -1209,15 +1269,15 @@ export function App() {
       {cookieChoice === null && (
         <div className="fade-in bottom-safe-offset-4 fixed inset-x-3 z-50 mx-auto max-w-2xl rounded-2xl border border-emerald-400/35 bg-[#0b1512]/97 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.7)] backdrop-blur" role="dialog" aria-label="Cookie consent">
           <p className="text-sm">
-            <span className="font-display font-extrabold">Cookies ka istemal</span>
+            <span className="font-display font-extrabold">We use cookies</span>
             <span className="text-[var(--dim)]">
-              {" "}— hum website ko behtar chalane aur (mustaqbil mein) advertisements dikhane ke liye cookies
-              istemal kar sakte hain. Tafseel hamari{" "}
+              {" "}— we may use cookies to keep the website running smoothly and, in future, to show
+              advertisements. See our{" "}
             </span>
             <button type="button" className="font-bold text-emerald-300 underline" onClick={() => openPolicy("privacy")}>
               Privacy Policy
             </button>
-            <span className="text-[var(--dim)]"> mein hai.</span>
+            <span className="text-[var(--dim)]"> for details.</span>
           </p>
           <div className="mt-3 flex gap-2">
             <button type="button" className={btnPrimary} onClick={() => chooseCookies("accepted")}>
@@ -1288,7 +1348,7 @@ export function App() {
               type="button"
               className="absolute top-2.5 right-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/85"
               onClick={closePopupToDashboard}
-              aria-label="Popup band karein, dashboard par jayein"
+              aria-label="Close this advertisement and go to your dashboard"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1320,7 +1380,7 @@ export function App() {
                     </a>
                   ) : null)}
                 <button type="button" className={`${btnGhost} w-full py-3`} onClick={closePopupToDashboard}>
-                  Dashboard Par Jayein
+                  Continue to Dashboard
                 </button>
               </div>
             </div>
@@ -1344,7 +1404,7 @@ export function App() {
                 type="button"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] transition hover:border-emerald-400/60"
                 onClick={() => setBlogReader(null)}
-                aria-label="Article band karein"
+                aria-label="Close article"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1353,7 +1413,7 @@ export function App() {
               {blogReader.body}
             </div>
             <div className="mt-8 rounded-2xl border border-[var(--border)] bg-black/30 p-4 text-sm text-[var(--dim)]">
-              Sawal hai? Email karein:{" "}
+              Have a question? Email us at{" "}
               <a className="font-bold text-emerald-300" href={`mailto:${CONTACT_EMAIL}`}>
                 {CONTACT_EMAIL}
               </a>
@@ -1403,7 +1463,7 @@ function SellForm({
       }),
     onSuccess: () => {
       setDone(true);
-      showToast("Sell request mil gayi! Email par jawab milega.");
+      showToast("Sell request received! We will reply by email.");
       void qc.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (e) => setError(e.message),
@@ -1418,13 +1478,13 @@ function SellForm({
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
           <Check className="h-8 w-8" />
         </span>
-        <h3 className="font-display mt-4 text-xl font-extrabold">Request Mil Gayi!</h3>
+        <h3 className="font-display mt-4 text-xl font-extrabold">Request Received!</h3>
         <p className="mt-2 text-sm text-[var(--dim)]">
-          Aap ke channel ki details save ho gayi hain. Hum <b className="text-emerald-200">{form.email}</b> par
-          email karke agla step batayein ge. Jaldi hai to khud bhi email kar dein: {CONTACT_EMAIL}
+          Your channel details have been saved. We will email <b className="text-emerald-200">{form.email}</b> with
+          the next steps. In a hurry? You can also email us directly at {CONTACT_EMAIL}.
         </p>
         <button type="button" className={`${btnGhost} mt-6`} onClick={() => setDone(false)}>
-          Ek Aur Channel Bechna Hai
+          Sell Another Channel
         </button>
       </div>
     );
@@ -1437,50 +1497,50 @@ function SellForm({
         e.preventDefault();
         setError("");
         if (!form.name.trim() || !form.email.trim() || !form.channelName.trim()) {
-          setError("Naam, email aur channel ka naam lazmi hai.");
+          setError("Please enter your name, email address, and channel name.");
           return;
         }
         submit.mutate();
       }}
     >
       <h3 className="font-display text-xl font-extrabold">Sell Your Channel</h3>
-      <p className="mt-1 text-sm text-[var(--dim)]">Details bharein — jawab email par milega.</p>
+      <p className="mt-1 text-sm text-[var(--dim)]">Fill in your details below — we will reply by email.</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelCls} htmlFor="sell-name">Aap ka naam *</label>
-          <input id="sell-name" {...FIELDS.submitSellRequest.name} className={inputCls} value={form.name} onChange={set("name")} placeholder="Masalan: Ali Raza" />
+          <label className={labelCls} htmlFor="sell-name">Your name *</label>
+          <input id="sell-name" {...FIELDS.submitSellRequest.name} className={inputCls} value={form.name} onChange={set("name")} placeholder="e.g. Ali Raza" />
         </div>
         <div>
           <label className={labelCls} htmlFor="sell-email">Email *</label>
           <input id="sell-email" {...FIELDS.submitSellRequest.email} type="email" className={inputCls} value={form.email} onChange={set("email")} placeholder="you@example.com" />
         </div>
         <div>
-          <label className={labelCls} htmlFor="sell-channel">Channel ka naam *</label>
-          <input id="sell-channel" {...FIELDS.submitSellRequest.channelName} className={inputCls} value={form.channelName} onChange={set("channelName")} placeholder="Masalan: Daily Tech News" />
+          <label className={labelCls} htmlFor="sell-channel">Channel name *</label>
+          <input id="sell-channel" {...FIELDS.submitSellRequest.channelName} className={inputCls} value={form.channelName} onChange={set("channelName")} placeholder="e.g. Daily Tech News" />
         </div>
         <div>
-          <label className={labelCls} htmlFor="sell-followers">Followers kitne hain?</label>
-          <input id="sell-followers" {...FIELDS.submitSellRequest.followers} className={inputCls} value={form.followers} onChange={set("followers")} placeholder="Masalan: 12,000" />
+          <label className={labelCls} htmlFor="sell-followers">Number of followers</label>
+          <input id="sell-followers" {...FIELDS.submitSellRequest.followers} className={inputCls} value={form.followers} onChange={set("followers")} placeholder="e.g. 12,000" />
         </div>
         <div>
-          <label className={labelCls} htmlFor="sell-link">Channel link (agar hai)</label>
+          <label className={labelCls} htmlFor="sell-link">Channel link (if available)</label>
           <input id="sell-link" {...FIELDS.submitSellRequest.channelLink} className={inputCls} value={form.channelLink} onChange={set("channelLink")} placeholder="https://whatsapp.com/channel/…" />
         </div>
         <div>
-          <label className={labelCls} htmlFor="sell-price">Aap ki price (Rs)</label>
-          <input id="sell-price" type="number" min={0} className={inputCls} value={form.askingPrice} onChange={set("askingPrice")} placeholder="Masalan: 15000" />
+          <label className={labelCls} htmlFor="sell-price">Your asking price (Rs)</label>
+          <input id="sell-price" type="number" min={0} className={inputCls} value={form.askingPrice} onChange={set("askingPrice")} placeholder="e.g. 15000" />
         </div>
         <div className="sm:col-span-2">
-          <label className={labelCls} htmlFor="sell-message">Channel ke baare mein kuch aur</label>
-          <textarea id="sell-message" {...FIELDS.submitSellRequest.message} className={inputCls} rows={3} value={form.message} onChange={set("message")} placeholder="Niche, daily posts, activity waghera…" />
+          <label className={labelCls} htmlFor="sell-message">Anything else about your channel?</label>
+          <textarea id="sell-message" {...FIELDS.submitSellRequest.message} className={inputCls} rows={3} value={form.message} onChange={set("message")} placeholder="Niche, posting frequency, activity, etc." />
         </div>
       </div>
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <button type="submit" className={`${btnPrimary} glow-pulse mt-6 w-full py-3`} disabled={submit.isPending}>
-        {submit.isPending ? "Bhej rahe hain…" : "Sell Request Bhejein"} <ArrowRight className="h-4 w-4" />
+        {submit.isPending ? "Submitting…" : "Submit Sell Request"} <ArrowRight className="h-4 w-4" />
       </button>
       <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-[var(--dim)]">
-        <Lock className="h-3.5 w-3.5" /> Hum kabhi OTP ya verification code nahi mangte.
+        <Lock className="h-3.5 w-3.5" /> We never ask for your OTP or verification code.
       </p>
     </form>
   );
@@ -1531,16 +1591,16 @@ function CartDrawer({
     onSuccess: (res) => {
       setPlaced(res.order);
       onOrdered();
-      showToast(`Order #${res.order.id} place ho gaya!`);
+      showToast(`Order #${res.order.id} placed successfully!`);
     },
     onError: (e) => setError(e.message),
   });
 
   const mailto = placed
     ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Order #${placed.id} — AH WhatsApp Channel Dealing`)}&body=${encodeURIComponent(
-        `Assalam o Alaikum,\nMera order #${placed.id} hai.\n\n${placed.items
+        `Hello,\nI have just placed order #${placed.id}.\n\n${placed.items
           .map((i) => `- ${i.title} x${i.qty} = Rs ${(i.pricePkr * i.qty).toLocaleString("en-PK")}`)
-          .join("\n")}\nTotal: Rs ${placed.totalPkr.toLocaleString("en-PK")}\n\nNaam: ${placed.customerName}\nEmail: ${placed.customerEmail}\n\nDeal confirm kar dein, shukriya.`,
+          .join("\n")}\nTotal: Rs ${placed.totalPkr.toLocaleString("en-PK")}\n\nName: ${placed.customerName}\nEmail: ${placed.customerEmail}\n\nPlease confirm this deal. Thank you.`,
       )}`
     : "";
 
@@ -1549,9 +1609,9 @@ function CartDrawer({
       <div className="slide-in-right absolute top-0 right-0 flex h-full w-full max-w-md flex-col border-l border-[var(--border)] bg-[#08110d] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
           <h2 className="font-display flex items-center gap-2 text-lg font-extrabold">
-            <ShoppingCart className="h-5 w-5 text-emerald-300" /> Aap Ka Cart
+            <ShoppingCart className="h-5 w-5 text-emerald-300" /> Your Cart
           </h2>
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)]" onClick={onClose} aria-label="Cart band karein">
+          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)]" onClick={onClose} aria-label="Close cart">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -1562,11 +1622,10 @@ function CartDrawer({
               <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
                 <Check className="h-8 w-8" />
               </span>
-              <h3 className="font-display mt-4 text-xl font-extrabold">Order #{placed.id} Place Ho Gaya!</h3>
+              <h3 className="font-display mt-4 text-xl font-extrabold">Order #{placed.id} Placed Successfully!</h3>
               <p className="mt-2 text-sm text-[var(--dim)]">
-                Total: <b className="text-[var(--gold)]">{rs(placed.totalPkr)}</b>. Deal confirm karne ke liye
-                humein email karein — jawab aap ki email <b className="text-emerald-200">{placed.customerEmail}</b> par
-                aayega.
+                Total: <b className="text-[var(--gold)]">{rs(placed.totalPkr)}</b>. To confirm the deal,
+                please email us — we will reply to <b className="text-emerald-200">{placed.customerEmail}</b>.
               </p>
               <div className="mt-5 space-y-2 text-left">
                 {placed.items.map((i) => (
@@ -1577,22 +1636,22 @@ function CartDrawer({
                 ))}
               </div>
               <a href={mailto} className={`${btnPrimary} glow-pulse mt-6 w-full py-3`}>
-                <Mail className="h-4 w-4" /> Email Par Deal Confirm Karein
+                <Mail className="h-4 w-4" /> Confirm This Deal by Email
               </a>
               <p className="mt-3 text-sm text-[var(--dim)]">
-                Ya seedha email karein: <b className="text-emerald-200">{CONTACT_EMAIL}</b>
+                Or email us directly at <b className="text-emerald-200">{CONTACT_EMAIL}</b>
               </p>
               <button type="button" className={`${btnGhost} mt-4 w-full py-3`} onClick={onDashboard}>
-                <LayoutDashboard className="h-4 w-4" /> Dashboard Mein Order Dekhein
+                <LayoutDashboard className="h-4 w-4" /> View Order in Dashboard
               </button>
             </div>
           ) : items.length === 0 ? (
             <div className="py-16 text-center">
               <ShoppingCart className="mx-auto h-12 w-12 text-[var(--dim)]" />
-              <p className="font-display mt-4 text-lg font-bold">Cart khaali hai</p>
-              <p className="mt-1 text-sm text-[var(--dim)]">Marketplace se channel ya package add karein.</p>
+              <p className="font-display mt-4 text-lg font-bold">Your cart is empty</p>
+              <p className="mt-1 text-sm text-[var(--dim)]">Add a channel or package from the Marketplace to get started.</p>
               <button type="button" className={`${btnPrimary} mt-6`} onClick={onClose}>
-                Shopping Jaari Rakhein
+                Continue Shopping
               </button>
             </div>
           ) : (
@@ -1611,11 +1670,11 @@ function CartDrawer({
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)]" onClick={() => onQty(listing.id, Math.max(1, qty - 1))} aria-label="Quantity kam karein">
+                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)]" onClick={() => onQty(listing.id, Math.max(1, qty - 1))} aria-label="Decrease quantity">
                           <Minus className="h-4 w-4" />
                         </button>
                         <span className="font-display w-6 text-center font-extrabold">{qty}</span>
-                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)]" onClick={() => onQty(listing.id, Math.min(10, qty + 1))} aria-label="Quantity barhayein">
+                        <button type="button" className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)]" onClick={() => onQty(listing.id, Math.min(10, qty + 1))} aria-label="Increase quantity">
                           <Plus className="h-4 w-4" />
                         </button>
                       </div>
@@ -1637,14 +1696,14 @@ function CartDrawer({
                     e.preventDefault();
                     setError("");
                     if (!name.trim() || !email.trim()) {
-                      setError("Naam aur email lazmi hai.");
+                      setError("Please enter your name and email address.");
                       return;
                     }
                     order.mutate();
                   }}
                 >
                   <div>
-                    <label className={labelCls} htmlFor="co-name">Aap ka naam *</label>
+                    <label className={labelCls} htmlFor="co-name">Your name *</label>
                     <input id="co-name" {...FIELDS.placeOrder.name} className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
                   </div>
                   <div>
@@ -1653,22 +1712,22 @@ function CartDrawer({
                   </div>
                   <div>
                     <label className={labelCls} htmlFor="co-note">Note (optional)</label>
-                    <textarea id="co-note" {...FIELDS.placeOrder.note} className={inputCls} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Koi khaas baat likhna chahein to…" />
+                    <textarea id="co-note" {...FIELDS.placeOrder.note} className={inputCls} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything we should know about this order?" />
                   </div>
                   {error && <p className="rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
                   <button type="submit" className={`${btnPrimary} glow-pulse w-full py-3`} disabled={order.isPending}>
-                    {order.isPending ? "Order place ho raha hai…" : `Order Place Karein — ${rs(total)}`}
+                    {order.isPending ? "Placing your order…" : `Place Order — ${rs(total)}`}
                   </button>
                   <p className="text-center text-xs text-[var(--dim)]">
-                    Order ke baad deal email ({CONTACT_EMAIL}) par confirm hogi. OTP kabhi nahi manga jata.
+                    After ordering, the deal is confirmed by email ({CONTACT_EMAIL}). We never ask for your OTP.
                   </p>
                 </form>
               ) : (
                 <div className="mt-5 rounded-2xl border border-emerald-400/35 bg-emerald-400/[0.07] p-5 text-center">
-                  <p className="font-display font-bold">Order ke liye sign in karein</p>
-                  <p className="mt-1 text-sm text-[var(--dim)]">Account se aap apne orders dashboard mein dekh sakte hain.</p>
+                  <p className="font-display font-bold">Sign in to complete your order</p>
+                  <p className="mt-1 text-sm text-[var(--dim)]">With an account, you can track your orders in your dashboard.</p>
                   <button type="button" className={`${btnPrimary} mt-4 w-full py-3`} onClick={onSignIn}>
-                    <UserIcon className="h-4 w-4" /> Sign In Karein
+                    <UserIcon className="h-4 w-4" /> Sign In as Administrator
                   </button>
                 </div>
               )}
@@ -1713,11 +1772,11 @@ function AuthModal({
         <div className="relative">
           <img src={logoImg} alt="AH WhatsApp Channels Dealer logo" className="h-36 w-full object-cover object-[center_30%]" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface)] via-black/30 to-transparent" />
-          <button type="button" className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white" onClick={onClose} aria-label="Band karein">
+          <button type="button" className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white" onClick={onClose} aria-label="Close">
             <X className="h-5 w-5" />
           </button>
           <h2 className="font-display absolute bottom-3 left-6 text-2xl font-extrabold">
-            {mode === "signup" ? "Account Banayein" : "Sign In Karein"}
+            {mode === "signup" ? "Create Your Account" : "Welcome Back"}
           </h2>
         </div>
         <form
@@ -1725,21 +1784,26 @@ function AuthModal({
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             setError("");
-            if (mode === "signup" && name.trim().length < 2) return setError("Apna naam likhein.");
-            if (!email.trim()) return setError("Email likhein.");
+            if (mode === "signup" && name.trim().length < 2) return setError("Please enter your full name.");
+            if (!email.trim()) return setError("Please enter your email address.");
             if (password.length < (mode === "signup" ? 6 : 1))
-              return setError(mode === "signup" ? "Password kam az kam 6 characters ka ho." : "Password likhein.");
+              return setError(mode === "signup" ? "Your password must be at least 6 characters long." : "Please enter your password.");
             auth.mutate();
           }}
         >
+          <p className="-mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            {mode === "signup"
+              ? "Create your free account to place orders, sell your channel, and track everything from your dashboard."
+              : "Sign in to manage your orders and sell requests from your dashboard."}
+          </p>
           {mode === "signup" && (
             <div>
-              <label className={labelCls} htmlFor="auth-name">Naam</label>
-              <input id="auth-name" {...FIELDS.signUp.name} className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Aap ka naam" autoComplete="name" />
+              <label className={labelCls} htmlFor="auth-name">Full name</label>
+              <input id="auth-name" {...FIELDS.signUp.name} className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" autoComplete="name" />
             </div>
           )}
           <div>
-            <label className={labelCls} htmlFor="auth-email">Email</label>
+            <label className={labelCls} htmlFor="auth-email">Email address</label>
             <input id="auth-email" {...FIELDS.signIn.email} type="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
           </div>
           <div>
@@ -1753,15 +1817,21 @@ function AuthModal({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              aria-describedby={mode === "signup" ? "auth-password-help" : undefined}
             />
+            {mode === "signup" && (
+              <p id="auth-password-help" className="mt-1.5 text-xs text-[var(--dim)]">
+                Use at least 6 characters. Never reuse your WhatsApp or Telegram password here.
+              </p>
+            )}
           </div>
           {error && <p className="rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
           <button type="submit" className={`${btnPrimary} glow-pulse w-full py-3`} disabled={auth.isPending}>
-            {auth.isPending ? "Wait karein…" : mode === "signup" ? "Sign Up Karein" : "Sign In Karein"}
+            {auth.isPending ? "Please wait…" : mode === "signup" ? "Create Account" : "Sign In"}
             <ArrowRight className="h-4 w-4" />
           </button>
           <p className="text-center text-sm text-[var(--dim)]">
-            {mode === "signup" ? "Pehle se account hai? " : "Account nahi hai? "}
+            {mode === "signup" ? "Already have an account? " : "New to AH Channel Dealing? "}
             <button
               type="button"
               className="font-bold text-emerald-300"
@@ -1770,11 +1840,11 @@ function AuthModal({
                 setMode(mode === "signup" ? "signin" : "signup");
               }}
             >
-              {mode === "signup" ? "Sign In karein" : "Sign Up karein"}
+              {mode === "signup" ? "Sign in" : "Create an account"}
             </button>
           </p>
           <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[var(--dim)]">
-            <Lock className="h-3.5 w-3.5" /> Password mehfooz (hashed) save hota hai. OTP kabhi nahi manga jata.
+            <Lock className="h-3.5 w-3.5" /> Passwords are stored securely (hashed). We never ask for your OTP.
           </p>
         </form>
       </div>
@@ -1805,7 +1875,7 @@ function Dashboard({
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl font-extrabold">
-            Assalam o Alaikum, <span className="grad-text">{user.name}</span>
+            Welcome back, <span className="grad-text">{user.name}</span>
           </h1>
           <p className="mt-1 text-sm break-all text-[var(--dim)]">{user.email}</p>
         </div>
@@ -1818,7 +1888,7 @@ function Dashboard({
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {[
-          { icon: <ClipboardList className="h-6 w-6" />, label: "Mere Orders", value: orders.length },
+          { icon: <ClipboardList className="h-6 w-6" />, label: "My Orders", value: orders.length },
           { icon: <TrendingUp className="h-6 w-6" />, label: "Sell Requests", value: sellRequests.length },
           {
             icon: <Package className="h-6 w-6" />,
@@ -1835,13 +1905,13 @@ function Dashboard({
       </div>
 
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-extrabold">Mere Orders</h2>
+        <h2 className="font-display text-2xl font-extrabold">My Orders</h2>
         {orders.length === 0 ? (
           <div className="mt-4 rounded-3xl border border-dashed border-[var(--border)] py-12 text-center">
             <Package className="mx-auto h-10 w-10 text-[var(--dim)]" />
-            <p className="mt-3 text-[var(--dim)]">Abhi koi order nahi. Marketplace se pehla order karein!</p>
+            <p className="mt-3 text-[var(--dim)]">You have no orders yet. Place your first order in the Marketplace.</p>
             <button type="button" className={`${btnPrimary} mt-5`} onClick={onShop}>
-              <ShoppingBag className="h-4 w-4" /> Marketplace Dekhein
+              <ShoppingBag className="h-4 w-4" /> Browse the Marketplace
             </button>
           </div>
         ) : (
@@ -1865,9 +1935,9 @@ function Dashboard({
                 {o.note && <p className="mt-2 text-sm text-[var(--dim)]">Note: {o.note}</p>}
                 <a
                   className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-300"
-                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Order #${o.id} ke baare mein`)}`}
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`About order #${o.id}`)}`}
                 >
-                  <Mail className="h-4 w-4" /> Is order par email karein
+                  <Mail className="h-4 w-4" /> Email us about this order
                 </a>
               </article>
             ))}
@@ -1876,10 +1946,10 @@ function Dashboard({
       </section>
 
       <section className="mt-10 pb-6">
-        <h2 className="font-display text-2xl font-extrabold">Meri Sell Requests</h2>
+        <h2 className="font-display text-2xl font-extrabold">My Sell Requests</h2>
         {sellRequests.length === 0 ? (
           <p className="mt-4 rounded-3xl border border-dashed border-[var(--border)] py-10 text-center text-[var(--dim)]">
-            Abhi koi sell request nahi bheji.
+            You have not submitted any sell requests yet.
           </p>
         ) : (
           <div className="mt-4 space-y-3">
@@ -1889,7 +1959,7 @@ function Dashboard({
                   <p className="font-display font-extrabold">{s.channelName}</p>
                   <p className="text-sm text-[var(--dim)]">
                     {s.followers ? `${s.followers} followers • ` : ""}
-                    {s.askingPricePkr ? `Mangti price ${rs(s.askingPricePkr)} • ` : ""}
+                    {s.askingPricePkr ? `Asking price ${rs(s.askingPricePkr)} • ` : ""}
                     {fmtDate(s.createdAt)}
                   </p>
                 </div>
@@ -1932,7 +2002,7 @@ function AdminPanel({
   const deleteListing = useMutation({
     mutationFn: (id: number) => api.deleteListing({ token, id }),
     onSuccess: () => {
-      showToast("Listing delete ho gayi");
+      showToast("Listing deleted.");
       setConfirmKey("");
       refresh();
     },
@@ -1941,7 +2011,7 @@ function AdminPanel({
   const deleteBlog = useMutation({
     mutationFn: (id: number) => api.deleteBlogPost({ token, id }),
     onSuccess: () => {
-      showToast("Blog post delete ho gayi");
+      showToast("Blog post deleted.");
       setConfirmKey("");
       refresh();
     },
@@ -1950,7 +2020,7 @@ function AdminPanel({
   const deleteGallery = useMutation({
     mutationFn: (id: number) => api.deleteGalleryItem({ token, id }),
     onSuccess: () => {
-      showToast("Gallery item delete ho gaya");
+      showToast("Gallery item deleted.");
       setConfirmKey("");
       refresh();
     },
@@ -1960,7 +2030,7 @@ function AdminPanel({
     mutationFn: (v: { id: number; status: "pending" | "confirmed" | "completed" | "cancelled" }) =>
       api.updateOrderStatus({ token, ...v }),
     onSuccess: () => {
-      showToast("Order status update ho gaya");
+      showToast("Order status updated.");
       refresh();
     },
     onError: onErr,
@@ -1969,7 +2039,7 @@ function AdminPanel({
     mutationFn: (v: { id: number; status: "new" | "reviewing" | "accepted" | "rejected" }) =>
       api.updateSellStatus({ token, ...v }),
     onSuccess: () => {
-      showToast("Sell request status update ho gaya");
+      showToast("Sell request status updated.");
       refresh();
     },
     onError: onErr,
@@ -1994,11 +2064,11 @@ function AdminPanel({
           <ShieldCheck className="h-8 w-8 text-emerald-300" /> Admin <span className="grad-text">Panel</span>
         </h1>
         <button type="button" className={`${btnGhost} ml-auto`} onClick={onBack}>
-          Website Par Wapis
+          Back to Website
         </button>
       </div>
       <p className="mt-2 text-sm text-[var(--dim)]">
-        Popup ad, listings, orders, sell requests, blog aur deal gallery — sab yahan se control karein.
+        Manage the popup advertisement, listings, orders, sell requests, blog, and deal gallery from here.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
@@ -2029,12 +2099,12 @@ function AdminPanel({
       )}
 
       {data.isPending ? (
-        <p className="py-16 text-center text-[var(--dim)]">Admin data load ho raha hai…</p>
+        <p className="py-16 text-center text-[var(--dim)]">Loading admin data…</p>
       ) : data.isError || !d ? (
         <div className="py-16 text-center">
-          <p className="text-[var(--dim)]">Admin data load nahi ho saka.</p>
+          <p className="text-[var(--dim)]">We could not load the admin data. Please try again.</p>
           <button type="button" className={`${btnPrimary} mt-4`} onClick={() => void data.refetch()}>
-            Dobara Try Karein
+            Try Again
           </button>
         </div>
       ) : (
@@ -2082,14 +2152,14 @@ function AdminPanel({
                     )}
                   </article>
                 ))}
-                {d.listings.length === 0 && <p className="py-10 text-center text-[var(--dim)]">Koi listing nahi. Form se pehli listing add karein.</p>}
+                {d.listings.length === 0 && <p className="py-10 text-center text-[var(--dim)]">No listings yet. Add your first listing using the form.</p>}
               </div>
             </div>
           )}
 
           {tab === "orders" && (
             <div className="space-y-3">
-              {d.orders.length === 0 && <p className="py-10 text-center text-[var(--dim)]">Abhi koi order nahi aaya.</p>}
+              {d.orders.length === 0 && <p className="py-10 text-center text-[var(--dim)]">No orders have been received yet.</p>}
               {d.orders.map((o) => (
                 <article key={o.id} className={`${cardCls} reveal revealed p-5`}>
                   <div className="flex flex-wrap items-center gap-3">
@@ -2134,7 +2204,7 @@ function AdminPanel({
 
           {tab === "sell" && (
             <div className="space-y-3">
-              {d.sellRequests.length === 0 && <p className="py-10 text-center text-[var(--dim)]">Abhi koi sell request nahi aayi.</p>}
+              {d.sellRequests.length === 0 && <p className="py-10 text-center text-[var(--dim)]">No sell requests have been received yet.</p>}
               {d.sellRequests.map((s) => (
                 <article key={s.id} className={`${cardCls} reveal revealed p-5`}>
                   <div className="flex flex-wrap items-center gap-3">
@@ -2145,7 +2215,7 @@ function AdminPanel({
                   </div>
                   <p className="mt-2 text-sm">
                     {s.name} •{" "}
-                    <a className="font-bold text-emerald-300" href={`mailto:${s.email}?subject=${encodeURIComponent(`Aap ke channel "${s.channelName}" ke baare mein`)}`}>
+                    <a className="font-bold text-emerald-300" href={`mailto:${s.email}?subject=${encodeURIComponent(`About your channel "${s.channelName}"`)}`}>
                       {s.email}
                     </a>
                     {s.followers && <span className="text-[var(--dim)]"> • {s.followers} followers</span>}
@@ -2233,7 +2303,7 @@ function AdminPanel({
               <div className="space-y-3">
                 {d.gallery.length === 0 && (
                   <p className="py-10 text-center text-[var(--dim)]">
-                    Gallery khaali hai — website par placeholder cards dikh rahe hain. Form se asal deal screenshot add karein.
+                    The gallery is empty, so placeholder cards are shown on the website. Add a real deal screenshot using the form.
                   </p>
                 )}
                 {d.gallery.map((g) => (
@@ -2273,7 +2343,7 @@ function AdminPanel({
                       {u.name}
                       {u.isAdmin && <span className="ml-2 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-extrabold text-black">ADMIN</span>}
                     </p>
-                    <p className="truncate text-xs text-[var(--dim)]">{u.email} • {fmtDate(u.createdAt)} se member</p>
+                    <p className="truncate text-xs text-[var(--dim)]">{u.email} • Member since {fmtDate(u.createdAt)}</p>
                   </div>
                 </article>
               ))}
@@ -2316,7 +2386,7 @@ function PopupForm({
         buttonLink: buttonLink.trim(),
       }),
     onSuccess: () => {
-      showToast(enabled ? "Popup ad save ho gaya — sign in par dikhega" : "Popup ad band kar diya gaya");
+      showToast(enabled ? "Popup advertisement saved — it will appear after sign-in." : "Popup advertisement switched off.");
       refresh();
     },
     onError: (e) => setError(e.message),
@@ -2334,45 +2404,45 @@ function PopupForm({
       >
         <h2 className="font-display text-xl font-extrabold">Popup Ad Settings</h2>
         <p className="mt-1 text-sm text-[var(--dim)]">
-          Ye ad user ko sign in ke foran baad, dashboard se pehle, ek dafa dikhta hai.
+          This advertisement is shown once, immediately after a user signs in and before they reach their dashboard.
         </p>
         <label className="mt-5 flex cursor-pointer items-center justify-between rounded-2xl border border-[var(--border)] bg-black/30 px-4 py-3.5">
-          <span className="font-display text-sm font-bold">Popup Ad {enabled ? "ON hai" : "OFF hai"}</span>
+          <span className="font-display text-sm font-bold">Popup Advertisement is {enabled ? "ON" : "OFF"}</span>
           <input
             type="checkbox"
             className="h-6 w-6 accent-emerald-400"
             checked={enabled}
             onChange={(e) => setEnabled(e.target.checked)}
-            aria-label="Popup ad on ya off karein"
+            aria-label="Switch the popup advertisement on or off"
           />
         </label>
         <div className="mt-4 space-y-4">
           <div>
-            <label className={labelCls} htmlFor="popup-title">Ad ka title</label>
-            <input id="popup-title" {...FIELDS.savePopup.title} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: Special Promotion Offer!" />
+            <label className={labelCls} htmlFor="popup-title">Advertisement title</label>
+            <input id="popup-title" {...FIELDS.savePopup.title} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Special Promotion Offer!" />
           </div>
           <div>
-            <label className={labelCls} htmlFor="popup-body">Ad ka text</label>
-            <textarea id="popup-body" {...FIELDS.savePopup.bodyText} className={inputCls} rows={3} value={bodyText} onChange={(e) => setBodyText(e.target.value)} placeholder="Offer ki tafseel likhein…" />
+            <label className={labelCls} htmlFor="popup-body">Advertisement text</label>
+            <textarea id="popup-body" {...FIELDS.savePopup.bodyText} className={inputCls} rows={3} value={bodyText} onChange={(e) => setBodyText(e.target.value)} placeholder="Describe the offer…" />
           </div>
           <div>
             <label className={labelCls} htmlFor="popup-image">Image URL (optional)</label>
-            <input id="popup-image" {...FIELDS.savePopup.imageUrl} className={inputCls} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://… (khaali chhodein to AH logo lagega)" />
+            <input id="popup-image" {...FIELDS.savePopup.imageUrl} className={inputCls} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://… (leave blank to use the AH logo)" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className={labelCls} htmlFor="popup-btn">Button text</label>
-              <input id="popup-btn" {...FIELDS.savePopup.buttonText} className={inputCls} value={buttonText} onChange={(e) => setButtonText(e.target.value)} placeholder="Masalan: Offer Dekhein" />
+              <input id="popup-btn" {...FIELDS.savePopup.buttonText} className={inputCls} value={buttonText} onChange={(e) => setButtonText(e.target.value)} placeholder="e.g. View Offer" />
             </div>
             <div>
               <label className={labelCls} htmlFor="popup-link">Button link</label>
-              <input id="popup-link" {...FIELDS.savePopup.buttonLink} className={inputCls} value={buttonLink} onChange={(e) => setButtonLink(e.target.value)} placeholder="#marketplace ya https://…" />
+              <input id="popup-link" {...FIELDS.savePopup.buttonLink} className={inputCls} value={buttonLink} onChange={(e) => setButtonLink(e.target.value)} placeholder="#marketplace or https://…" />
             </div>
           </div>
         </div>
         {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
         <button type="submit" className={`${btnPrimary} mt-6 w-full py-3`} disabled={save.isPending}>
-          {save.isPending ? "Save ho raha hai…" : "Popup Ad Save Karein"}
+          {save.isPending ? "Saving…" : "Save Popup Advertisement"}
         </button>
       </form>
 
@@ -2386,15 +2456,15 @@ function PopupForm({
             className="aspect-[16/9] w-full object-cover object-[center_30%]"
           />
           <div className="p-6">
-            <h3 className="font-display text-2xl font-extrabold">{title || "Ad ka title yahan aayega"}</h3>
-            <p className="mt-2 text-sm text-[var(--dim)]">{bodyText || "Ad ka text yahan dikhega."}</p>
+            <h3 className="font-display text-2xl font-extrabold">{title || "Your advertisement title will appear here"}</h3>
+            <p className="mt-2 text-sm text-[var(--dim)]">{bodyText || "Your advertisement text will appear here."}</p>
             <div className="mt-6 flex flex-col gap-2.5">
               {buttonText && <span className={`${btnPrimary} w-full py-3`}>{buttonText}</span>}
-              <span className={`${btnGhost} w-full py-3`}>Dashboard Par Jayein</span>
+              <span className={`${btnGhost} w-full py-3`}>Continue to Dashboard</span>
             </div>
             {!enabled && (
               <p className="mt-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-center text-sm text-amber-200">
-                Popup abhi OFF hai — sign in par nahi dikhega.
+                The popup is currently OFF — it will not appear after sign-in.
               </p>
             )}
           </div>
@@ -2438,7 +2508,7 @@ function ListingForm({
         active,
       }),
     onSuccess: () => {
-      showToast(initial ? "Listing update ho gayi" : "Nayi listing add ho gayi");
+      showToast(initial ? "Listing updated." : "New listing added.");
       onDone();
     },
     onError: (e) => setError(e.message),
@@ -2450,15 +2520,15 @@ function ListingForm({
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
-        if (title.trim().length < 2) return setError("Title likhein.");
+        if (title.trim().length < 2) return setError("Please enter a title.");
         save.mutate();
       }}
     >
-      <h2 className="font-display text-xl font-extrabold">{initial ? "Listing Edit Karein" : "Nayi Listing Add Karein"}</h2>
+      <h2 className="font-display text-xl font-extrabold">{initial ? "Edit Listing" : "Add New Listing"}</h2>
       <div className="mt-4 space-y-4">
         <div>
           <label className={labelCls} htmlFor="listing-title">Title *</label>
-          <input id="listing-title" {...FIELDS.saveListing.title} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: Tech Updates Channel 10K" />
+          <input id="listing-title" {...FIELDS.saveListing.title} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Tech Updates Channel 10K" />
         </div>
         <div>
           <label className={labelCls} htmlFor="listing-category">Category</label>
@@ -2471,7 +2541,7 @@ function ListingForm({
         </div>
         <div>
           <label className={labelCls} htmlFor="listing-desc">Description</label>
-          <textarea id="listing-desc" {...FIELDS.saveListing.description} className={inputCls} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={"Tafseel likhein. Promotion package ke liye har feature alag line mein '•' se shuru karein."} />
+          <textarea id="listing-desc" {...FIELDS.saveListing.description} className={inputCls} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={"Write the details. For a promotion package, start each feature on its own line with '•'."} />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -2487,15 +2557,15 @@ function ListingForm({
             <input id="listing-badge" {...FIELDS.saveListing.badge} className={inputCls} value={badge} onChange={(e) => setBadge(e.target.value)} placeholder="Hot Deal / Popular" />
           </div>
           <label className="flex cursor-pointer items-end gap-2.5 pb-2.5 text-sm font-semibold">
-            <input type="checkbox" className="h-5 w-5 accent-emerald-400" checked={active} onChange={(e) => setActive(e.target.checked)} aria-label="Listing website par dikhayein" />
-            Website par dikhayein
+            <input type="checkbox" className="h-5 w-5 accent-emerald-400" checked={active} onChange={(e) => setActive(e.target.checked)} aria-label="Show this listing on the website" />
+            Show on website
           </label>
         </div>
       </div>
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <div className="mt-6 flex gap-2">
         <button type="submit" className={`${btnPrimary} flex-1 py-3`} disabled={save.isPending}>
-          {save.isPending ? "Save ho raha hai…" : initial ? "Update Karein" : "Listing Add Karein"}
+          {save.isPending ? "Saving…" : initial ? "Update Listing" : "Add Listing"}
         </button>
         {initial && (
           <button type="button" className={btnGhost} onClick={onDone}>
@@ -2535,7 +2605,7 @@ function BlogForm({
         tag: tag.trim() || "Guide",
       }),
     onSuccess: () => {
-      showToast(initial ? "Blog post update ho gayi" : "Blog post publish ho gayi");
+      showToast(initial ? "Blog post updated." : "Blog post published.");
       onDone();
     },
     onError: (e) => setError(e.message),
@@ -2547,11 +2617,11 @@ function BlogForm({
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
-        if (title.trim().length < 3) return setError("Title likhein.");
+        if (title.trim().length < 3) return setError("Please enter a title.");
         save.mutate();
       }}
     >
-      <h2 className="font-display text-xl font-extrabold">{initial ? "Blog Post Edit Karein" : "Nayi Blog Post"}</h2>
+      <h2 className="font-display text-xl font-extrabold">{initial ? "Edit Blog Post" : "New Blog Post"}</h2>
       <div className="mt-4 space-y-4">
         <div>
           <label className={labelCls} htmlFor="blog-title">Title *</label>
@@ -2566,14 +2636,14 @@ function BlogForm({
           <textarea id="blog-excerpt" {...FIELDS.saveBlogPost.excerpt} className={inputCls} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
         </div>
         <div>
-          <label className={labelCls} htmlFor="blog-body">Poora article</label>
-          <textarea id="blog-body" {...FIELDS.saveBlogPost.body} className={inputCls} rows={8} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Article yahan likhein — paragraphs ke darmiyan khaali line chhodein." />
+          <label className={labelCls} htmlFor="blog-body">Full article</label>
+          <textarea id="blog-body" {...FIELDS.saveBlogPost.body} className={inputCls} rows={8} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write the article here — leave a blank line between paragraphs." />
         </div>
       </div>
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <div className="mt-6 flex gap-2">
         <button type="submit" className={`${btnPrimary} flex-1 py-3`} disabled={save.isPending}>
-          {save.isPending ? "Save ho raha hai…" : initial ? "Update Karein" : "Publish Karein"}
+          {save.isPending ? "Saving…" : initial ? "Update Post" : "Publish Post"}
         </button>
         {initial && (
           <button type="button" className={btnGhost} onClick={onDone}>
@@ -2611,7 +2681,7 @@ function GalleryForm({
         imageUrl: imageUrl.trim(),
       }),
     onSuccess: () => {
-      showToast(initial ? "Gallery item update ho gaya" : "Deal screenshot add ho gaya");
+      showToast(initial ? "Gallery item updated." : "Deal screenshot added.");
       onDone();
     },
     onError: (e) => setError(e.message),
@@ -2623,22 +2693,22 @@ function GalleryForm({
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
-        if (title.trim().length < 2) return setError("Title likhein.");
+        if (title.trim().length < 2) return setError("Please enter a title.");
         save.mutate();
       }}
     >
-      <h2 className="font-display text-xl font-extrabold">{initial ? "Gallery Item Edit Karein" : "Deal Screenshot Add Karein"}</h2>
+      <h2 className="font-display text-xl font-extrabold">{initial ? "Edit Gallery Item" : "Add Deal Screenshot"}</h2>
       <p className="mt-1 text-sm text-[var(--dim)]">
-        Screenshot ki image URL lagayein. Kisi ki private maloomat (number, OTP) screenshot mein na dikhayein.
+        Paste the image URL of the screenshot. Never show anyone\u2019s private information (phone number, OTP) in a screenshot.
       </p>
       <div className="mt-4 space-y-4">
         <div>
           <label className={labelCls} htmlFor="gallery-title">Title *</label>
-          <input id="gallery-title" {...FIELDS.saveGalleryItem.title} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: 25K Channel Deal Mukammal" />
+          <input id="gallery-title" {...FIELDS.saveGalleryItem.title} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 25K Channel Deal Completed" />
         </div>
         <div>
           <label className={labelCls} htmlFor="gallery-caption">Caption</label>
-          <input id="gallery-caption" {...FIELDS.saveGalleryItem.caption} className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Deal ki mukhtasar tafseel" />
+          <input id="gallery-caption" {...FIELDS.saveGalleryItem.caption} className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="A short description of the deal" />
         </div>
         <div>
           <label className={labelCls} htmlFor="gallery-image">Image URL</label>
@@ -2651,7 +2721,7 @@ function GalleryForm({
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <div className="mt-6 flex gap-2">
         <button type="submit" className={`${btnPrimary} flex-1 py-3`} disabled={save.isPending}>
-          {save.isPending ? "Save ho raha hai…" : initial ? "Update Karein" : "Add Karein"}
+          {save.isPending ? "Saving…" : initial ? "Update Item" : "Add Screenshot"}
         </button>
         {initial && (
           <button type="button" className={btnGhost} onClick={onDone}>
@@ -2683,50 +2753,50 @@ const POLICY_CONTENT: Record<
   privacy: {
     title: "Privacy Policy",
     intro:
-      "AH WhatsApp Channel Dealing (\"hum\", \"hamari website\") aap ki privacy ki hifazat ko ahem samajhta hai. Ye policy batati hai ke hum konsi maloomat jama karte hain, kyun karte hain, aur aap ke paas kya ikhtiyarat hain. Website istemal karke aap is policy se ittefaq karte hain.",
+      "AH WhatsApp Channel Dealing (\"we\", \"our website\") takes your privacy seriously. This policy explains what information we collect, why we collect it, and the choices available to you. By using this website, you agree to this policy.",
     sections: [
       {
-        h: "1. Konsi maloomat hum jama karte hain",
+        h: "1. Information we collect",
         p: [
-          "Account banate waqt: aap ka naam, email address aur password. Password kabhi asal shakal (plain text) mein save nahi hota — wo mehfooz hashed shakal mein store hota hai, taake hamari team bhi use parh na sake.",
-          "Order ya sell request ke waqt: aap ka naam, email, order ki tafseel, aur channel bechne ki surat mein channel ka naam, link, followers aur mangi gayi price.",
-          "Khud-kar (automatic) maloomat: website behtar chalane ke liye bunyadi technical maloomat, masalan browser ki qisam aur pages jo aap ne dekhe. Hum aap ki location track nahi karte aur na hi aap ke phone ki koi private maloomat lete hain.",
-          "Hum kabhi bhi aap ka WhatsApp ya Telegram OTP, verification code, PIN ya password nahi mangte. Jo bhi ye mange, wo hum nahi hain — wo scam hai.",
+          "When you create an account: your name, email address, and password. Your password is never stored in plain text — it is kept in a secure hashed form, so not even our team can read it.",
+          "When you place an order or submit a sell request: your name, email address, order details and, if you are selling a channel, the channel name, link, follower count, and asking price.",
+          "Automatic information: basic technical information needed to run the website reliably, such as your browser type and the pages you visit. We do not track your location or access any private information on your phone.",
+          "We will never ask for your WhatsApp or Telegram OTP, verification code, PIN, or password. Anyone who asks for these is not us — it is a scam.",
         ],
       },
       {
-        h: "2. Maloomat ka istemal",
+        h: "2. How we use your information",
         p: [
-          "Aap ki maloomat sirf in kaamon ke liye istemal hoti hai: account chalana, orders aur sell requests process karna, email par deal confirm karna, aap ke sawalon ka jawab dena, aur website ko mehfooz aur behtar banana.",
-          "Hum aap ki maloomat kisi teesri party ko bechte nahi hain. Sirf qanooni taqazay ki surat mein, ya deal mukammal karne ke liye jitna zaroori ho (masalan buyer aur seller ko email par muta'arif karana), maloomat share ho sakti hai.",
+          "Your information is used only to operate your account, process orders and sell requests, confirm deals by email, answer your questions, and keep the website secure and improving.",
+          "We do not sell your information to third parties. Information may be shared only where legally required, or to the limited extent needed to complete a deal (for example, introducing a buyer and seller by email).",
         ],
       },
       {
-        h: "3. Cookies aur advertisements",
+        h: "3. Cookies and advertising",
         p: [
-          "Website cookies istemal kar sakti hai — chhoti files jo aap ke browser mein save hoti hain taake sign-in yaad rahe, cart mehfooz rahe aur website ka istemal samajhne mein madad mile.",
-          "Mustaqbil mein is website par Google AdSense jaisi advertising services ke zariye advertisements dikhaye ja sakte hain. Google aur us ke partners cookies (masalan DoubleClick cookie) istemal karke aap ki is aur doosri websites ki visits ki bunyad par ads dikha sakte hain. Aap Google Ads Settings (adssettings.google.com) par ja kar personalized advertising band kar sakte hain. Teesri party ke ad vendors ki cookies ko aap apne browser ki settings se bhi control kar sakte hain.",
-          "Cookie consent banner par \"Decline\" choose karne se ghair-zaroori cookies istemal nahi hongi; website ke bunyadi features (sign-in, cart) phir bhi kaam karenge.",
+          "The website may use cookies — small files stored in your browser — to remember your sign-in, keep your cart, and help us understand how the website is used.",
+          "In future, advertisements may be shown on this website through advertising services such as Google AdSense. Google and its partners may use cookies (such as the DoubleClick cookie) to serve ads based on your visits to this and other websites. You can switch off personalised advertising in Google Ads Settings (adssettings.google.com), and you can also control third-party advertising cookies in your browser settings.",
+          "Choosing \"Decline\" on the cookie consent banner means non-essential cookies will not be used; the website's core features (sign-in and cart) will continue to work.",
         ],
       },
       {
-        h: "4. Data ki hifazat aur muddat",
+        h: "4. Data security and retention",
         p: [
-          "Hum munasib technical iqdamat se aap ka data mehfooz rakhte hain, lekin internet par koi bhi tareeqa sau feesad mehfooz nahi hota. Apna password kisi ke saath share na karein.",
-          "Account aur order ki maloomat utni dair rakhi jati hai jitni dair service chalane aur qanooni record ke liye zaroori ho. Aap email karke apna account aur data delete karwane ki darkhwast kar sakte hain.",
+          "We protect your data with appropriate technical measures, but no method of transmission over the internet is completely secure. Please never share your password with anyone.",
+          "Account and order information is kept only for as long as needed to provide the service and meet legal record-keeping requirements. You may email us at any time to request deletion of your account and data.",
         ],
       },
       {
-        h: "5. Bachon ki privacy",
+        h: "5. Children's privacy",
         p: [
-          "Ye website 18 saal se kam umar afrad ke liye nahi hai. Hum jaan boojh kar bachon ki maloomat jama nahi karte. Agar aap ko lage ke kisi bache ne account banaya hai, to humein email karein, hum account band kar dein ge.",
+          "This website is not intended for anyone under the age of 18. We do not knowingly collect information from children. If you believe a child has created an account, please email us and we will close it.",
         ],
       },
       {
-        h: "6. Aap ke huqooq aur rabta",
+        h: "6. Your rights and contacting us",
         p: [
-          `Aap apni maloomat dekhne, durust karne ya delete karwane ke liye kabhi bhi ${CONTACT_EMAIL} par email kar sakte hain. Hum munasib waqt mein jawab dein ge.`,
-          "Ye policy waqt ke saath update ho sakti hai. Tabdeeli ki surat mein naya version isi page par lagaya jayega aur \"Last updated\" ki tareekh badal di jayegi.",
+          `You may email ${CONTACT_EMAIL} at any time to view, correct, or delete your information. We will respond within a reasonable time.`,
+          "This policy may be updated from time to time. Any new version will be published on this page and the \"Last updated\" date will be changed.",
         ],
       },
     ],
@@ -2734,62 +2804,62 @@ const POLICY_CONTENT: Record<
   terms: {
     title: "Terms & Conditions",
     intro:
-      "AH WhatsApp Channel Dealing istemal karne se pehle ye sharait parh lein. Website par account banana, order karna ya sell request bhejna in sharait se ittefaq samjha jayega.",
+      "Please read these terms before using AH WhatsApp Channel Dealing. Creating an account, placing an order, or submitting a sell request on this website means you agree to these terms.",
     sections: [
       {
-        h: "1. Service ki noiyat",
+        h: "1. Nature of the service",
         p: [
-          "Hum WhatsApp channels ki khareed-o-farokht mein sahulat, channel promotion packages, WhatsApp se mutalliq services aur legitimate Telegram bots banane ki service faraham karte hain. Har deal email par likh kar confirm ki jati hai.",
-          "Hum WhatsApp, Meta ya Telegram ki official service nahi hain aur na hi un se affiliated hain (tafseel Disclaimer mein hai).",
+          "We facilitate the buying and selling of WhatsApp channels, offer channel promotion packages and WhatsApp-related services, and build legitimate Telegram bots. Every deal is confirmed in writing by email.",
+          "We are not an official service of WhatsApp, Meta, or Telegram, and we are not affiliated with them (see the Disclaimer for details).",
         ],
       },
       {
-        h: "2. Account ki zimmedari",
+        h: "2. Account responsibility",
         p: [
-          "Account banate waqt sahi maloomat dein. Apne password ki hifazat aap ki zimmedari hai; aap ke account se honay wali activity aap hi ki samjhi jayegi. Agar account mein koi ghair-mamooli activity nazar aaye to foran email karein.",
-          "Ek shakhs ek se zyada account bana kar ghalat faida uthane ki koshish kare to hum account band kar sakte hain.",
+          "Please provide accurate information when creating your account. Keeping your password secure is your responsibility, and activity on your account will be treated as yours. If you notice anything unusual on your account, email us immediately.",
+          "We may close accounts created to gain an unfair advantage, including multiple accounts operated by the same person for that purpose.",
         ],
       },
       {
-        h: "3. Orders, prices aur payment",
+        h: "3. Orders, prices, and payment",
         p: [
-          "Website par dikhayi gayi prices Pakistani Rupees (Rs) mein hain. Jin listings par \"Sample\" likha hai, wo misaal ke tor par hain — asal deal se pehle price email par confirm ki jati hai, aur wahi confirm shuda price final hoti hai.",
-          "Order place karna deal ki darkhwast hai; deal tab mukammal samjhi jati hai jab dono taraf se email par tasdeeq ho jaye. Payment ka tareeqa aur channel admin access ki muntaqili ka amal email par wazeh kiya jata hai.",
-          "Agar koi listing ghalti se ghalat price par lag jaye to hum order confirm karne se pehle durust price bata dein ge; aap ko order cancel karne ka poora haq hoga.",
+          "Prices shown on the website are in Pakistani Rupees (Rs). Listings marked \"Sample\" are examples only — the price is always confirmed by email before a real deal, and that confirmed price is final.",
+          "Placing an order is a request to deal; a deal is complete only once both sides have confirmed it by email. The payment method and the process for transferring channel admin access are explained clearly by email.",
+          "If a listing is ever shown at an incorrect price by mistake, we will tell you the correct price before confirming the order, and you will have the full right to cancel.",
         ],
       },
       {
-        h: "4. Channel bechne walon ke liye",
+        h: "4. For channel sellers",
         p: [
-          "Channel bechne wala tasdeeq karta hai ke channel usi ka hai, followers asal hain, aur channel kisi qanoon ya WhatsApp ki policies ki khilaf-warzi mein istemal nahi hua. Ghalat maloomat dene par deal cancel aur account band ho sakta hai.",
-          "Deal ke baad seller channel par dobara dawa nahi karega aur buyer ke istemal mein mudakhlat nahi karega.",
+          "By selling a channel, you confirm that the channel belongs to you, its followers are genuine, and it has not been used in violation of any law or of WhatsApp's policies. Providing false information may result in the deal being cancelled and your account closed.",
+          "After a completed deal, the seller will not claim the channel back or interfere with the buyer's use of it.",
         ],
       },
       {
-        h: "5. Mamnoo istemal",
+        h: "5. Prohibited use",
         p: [
-          "Is website ya hamari services ka istemal spam, fraud, scam, kisi ka account churanay, bug/crash tools, ya kisi bhi ghair-qanooni kaam ke liye sakhti se mamnoo hai. Hum aisi koi service faraham nahi karte aur aisi darkhwast foran rad kar di jati hai.",
-          "Telegram bots sirf legitimate maqasid (welcome, auto-reply, orders waghera) ke liye banaye jate hain.",
+          "Using this website or our services for spam, fraud, scams, stealing anyone's account, or any unlawful activity is strictly prohibited. We do not provide any such service, and any such request will be refused immediately.",
+          "Telegram bots are built only for legitimate purposes, such as welcome messages, auto-replies, and taking orders.",
         ],
       },
       {
-        h: "6. Refund aur cancellation",
+        h: "6. Refunds and cancellation",
         p: [
-          "Agar deal confirm honay se pehle cancel ho jaye to koi charges nahi. Agar hamari taraf se service faraham na ho sake to li gayi raqam wapis ki jayegi. Channel ki muntaqili mukammal honay ke baad, channel ki baad ki performance (followers ka barhna ya kam hona) ki zimmedari buyer ki hoti hai, kyunke ye content aur istemal par munhasir hai.",
+          "There are no charges if a deal is cancelled before it is confirmed. If we are unable to provide a service you have paid for, the amount paid will be refunded. Once a channel transfer is complete, the channel's future performance (whether followers grow or decline) is the buyer's responsibility, as it depends on content and how the channel is run.",
         ],
       },
       {
-        h: "7. Zimmedari ki hadd",
+        h: "7. Limitation of liability",
         p: [
-          "Hum imandari se deal karane ki poori koshish karte hain, lekin WhatsApp/Telegram ki apni policies, account bans ya platform ki tabdeeliyon par hamara control nahi. Qanoon ki ijazat ki hadd tak, ghair-mutawaqqa nuqsan ki zimmedari hum par nahi hogi.",
+          "We make every effort to arrange deals honestly and fairly, but we have no control over WhatsApp's or Telegram's own policies, account bans, or platform changes. To the extent permitted by law, we are not liable for unforeseen losses arising from such matters.",
         ],
       },
       {
-        h: "8. Sharait mein tabdeeli",
+        h: "8. Changes to these terms",
         p: [
-          "Hum ye sharait waqt ke saath update kar sakte hain. Nayi sharait isi page par lagte hi laagu hongi. Sawal ho to " +
+          "We may update these terms from time to time. New terms take effect as soon as they are published on this page. If you have any questions, email " +
             CONTACT_EMAIL +
-            " par email karein.",
+            ".",
         ],
       },
     ],
@@ -2797,37 +2867,37 @@ const POLICY_CONTENT: Record<
   disclaimer: {
     title: "Disclaimer",
     intro:
-      "AH WhatsApp Channel Dealing par maujood maloomat aam rehnumai ke liye hai. Website istemal karne se pehle ye wazahat parh lein.",
+      "The information on AH WhatsApp Channel Dealing is provided for general guidance. Please read this disclaimer before using the website.",
     sections: [
       {
-        h: "1. Kisi platform se affiliation nahi",
+        h: "1. No affiliation with any platform",
         p: [
-          "AH WhatsApp Channel Dealing ek independent service hai. Hum WhatsApp, Meta Platforms, Inc. ya Telegram se affiliated, endorsed ya sponsored nahi hain. \"WhatsApp\" aur \"Telegram\" ke naam sirf service ki wazahat ke liye istemal hotay hain; tamam trademarks, logos aur brand names un ke asal malikan ki milkiyat hain.",
+          "AH WhatsApp Channel Dealing is an independent service. We are not affiliated with, endorsed by, or sponsored by WhatsApp, Meta Platforms, Inc., or Telegram. The names \"WhatsApp\" and \"Telegram\" are used only to describe the service; all trademarks, logos, and brand names belong to their respective owners.",
         ],
       },
       {
-        h: "2. Maloomat ki durustagi",
+        h: "2. Accuracy of information",
         p: [
-          "Hum listings, prices aur blog maloomat durust rakhne ki koshish karte hain, lekin followers ki tadaad, channel ki activity aur prices waqt ke saath badal sakti hain. Final deal hamesha email par confirm shuda tafseel ke mutabiq hoti hai. \"Sample\" likhi listings misaali hain.",
-          "Blog articles aam maloomat ke liye hain, professional mashwara nahi. Koi bhi faisla apni tehqeeq ke baad karein.",
+          "We work to keep listings, prices, and blog information accurate, but follower counts, channel activity, and prices can change over time. Every final deal follows the details confirmed by email. Listings marked \"Sample\" are examples.",
+          "Blog articles are general information, not professional advice. Please do your own research before making any decision.",
         ],
       },
       {
-        h: "3. Natayej ki zamanat nahi",
+        h: "3. No guarantee of results",
         p: [
-          "Promotion se followers barhne ki raftaar channel ke content, niche aur audience par munhasir hai; hum kisi makhsoos tadaad ki zamanat nahi dete. Isi tarah channel khareedne ke baad ki kamai ya growth ki zamanat nahi di jati.",
+          "How quickly promotion grows your followers depends on your channel's content, niche, and audience; we do not guarantee any specific number. Likewise, we do not guarantee earnings or growth after you buy a channel.",
         ],
       },
       {
-        h: "4. Bahari links aur advertisements",
+        h: "4. External links and advertisements",
         p: [
-          "Website par bahari websites ke links ya teesri party ke advertisements ho sakte hain. Un websites ke content aur policies par hamara control nahi; un ka istemal aap ki apni zimmedari hai. Advertisements wazeh tor par \"Advertisement\" likh kar dikhaye jate hain.",
+          "The website may contain links to external websites or third-party advertisements. We have no control over the content or policies of those websites, and using them is at your own responsibility. Advertisements are clearly labelled \"Advertisement\".",
         ],
       },
       {
-        h: "5. Account safety ki yaad-dehani",
+        h: "5. Account safety reminder",
         p: [
-          "Hum kabhi OTP, verification code ya PIN nahi mangte. Agar koi hamare naam par ye mange to wo fraud hai — use block karein aur humein email par ittila dein.",
+          "We never ask for your OTP, verification code, or PIN. If anyone asks for these in our name, it is fraud — block them and let us know by email.",
         ],
       },
     ],
@@ -2835,32 +2905,32 @@ const POLICY_CONTENT: Record<
   dmca: {
     title: "Copyright / DMCA Notice",
     intro:
-      "AH WhatsApp Channel Dealing doosron ke intellectual property huqooq ka ehteram karta hai aur apne users se bhi yahi tawaqqa rakhta hai.",
+      "AH WhatsApp Channel Dealing respects the intellectual property rights of others and expects the same from its users.",
     sections: [
       {
-        h: "1. Hamara content",
+        h: "1. Our content",
         p: [
-          "Is website ka tamam asal content — text, blog articles, design, graphics aur AH logo artwork — AH WhatsApp Channel Dealing ki milkiyat hai, jab tak kisi jagah kuch aur na likha ho. Bina ijazat is content ki copy, dobara asha'at (republish) ya tijarati istemal mamnoo hai.",
-          "Website par istemal honay wali tamam graphics original hain; hum kisi ki copyrighted tasaveer, logos ya copied text istemal nahi karte.",
+          "All original content on this website — text, blog articles, design, graphics, and the AH logo artwork — belongs to AH WhatsApp Channel Dealing unless stated otherwise. Copying, republishing, or commercially using this content without permission is prohibited.",
+          "All graphics used on this website are original; we do not use anyone else's copyrighted images, logos, or copied text.",
         ],
       },
       {
-        h: "2. User ka bheja gaya content",
+        h: "2. Content you submit",
         p: [
-          "Jo maloomat aap sell request, order note ya email ke zariye bhejte hain, us ke asal haqooq aap ke paas rehte hain. Aap humein sirf deal process karne ke liye use istemal karne ki ijazat dete hain. Aap tasdeeq karte hain ke bheja gaya content aap ka apna hai ya aap ko use bhejne ka haq hai.",
+          "You keep ownership of information you send through a sell request, order note, or email. You give us permission to use it only to process your deal. You confirm that anything you submit is your own, or that you have the right to submit it.",
         ],
       },
       {
-        h: "3. Copyright shikayat (DMCA) kaise bhejein",
+        h: "3. How to send a copyright (DMCA) complaint",
         p: [
-          `Agar aap ko lage ke is website par maujood koi content aap ke copyright ki khilaf-warzi hai, to ${CONTACT_EMAIL} par email karein aur ye maloomat shamil karein: (1) aap ka naam aur rabta email, (2) asal kaam (original work) ki wazahat, (3) website par us content ka exact link ya jagah, (4) ye bayan ke aap ko yaqeen hai ke istemal ghair-majaz hai, aur (5) ye tasdeeq ke di gayi maloomat durust hai.`,
-          "Mukammal shikayat milne par hum jald az jald jaiza lein ge aur zaroorat parne par mutalliq content hata dein ge ya us tak rasai band kar dein ge. Baar baar khilaf-warzi karne walon ke accounts band kar diye jate hain.",
+          `If you believe content on this website infringes your copyright, email ${CONTACT_EMAIL} and include: (1) your name and contact email, (2) a description of the original work, (3) the exact link or location of the content on this website, (4) a statement that you believe the use is unauthorised, and (5) confirmation that the information you have provided is accurate.`,
+          "Once we receive a complete complaint, we will review it promptly and, where necessary, remove the content or disable access to it. Accounts of repeat infringers will be closed.",
         ],
       },
       {
-        h: "4. Ghalat shikayat",
+        h: "4. False complaints",
         p: [
-          "Jhooti ya bad-niyati par mabni copyright shikayat bhejna qanooni nataij ka sabab ban sakta hai. Shikayat bhejne se pehle tasdeeq kar lein ke content waqai aap ka hai.",
+          "Sending a false or bad-faith copyright complaint can have legal consequences. Please make sure the content really is yours before complaining.",
         ],
       },
     ],
@@ -2868,32 +2938,32 @@ const POLICY_CONTENT: Record<
   about: {
     title: "About Us",
     intro:
-      "AH WhatsApp Channel Dealing Pakistan ke WhatsApp channel creators, business owners aur buyers ke liye ek professional marketplace hai — jahan channels ki khareed-o-farokht, promotion aur mutalliq services ek hi jagah, saaf aur mehfooz tareeqay se hoti hain.",
+      "AH WhatsApp Channel Dealing is a professional marketplace for Pakistan's WhatsApp channel creators, business owners, and buyers — a place where buying and selling channels, promotion, and related services happen in one place, clearly and safely.",
     sections: [
       {
-        h: "Hum kya karte hain",
+        h: "What we do",
         p: [
-          "Bohat se log mehnat se WhatsApp channel banate hain, followers jama karte hain, lekin jab bechne ya grow karne ki baari aati hai to sahi buyer ya sahi promotion nahi milti. Doosri taraf, business owners ko ready audience chahiye hoti hai lekin scam ka dar rehta hai. AH WhatsApp Channel Dealing isi khala ko pur karta hai.",
-          "Hamari services mein shamil hain: ready WhatsApp channels ki khareed-o-farokht, bade channels par promotion packages, channel setup aur growth services, aur business ke liye legitimate Telegram bots. Har deal email par likh kar confirm hoti hai taake dono taraf ke paas saboot rahe.",
+          "Many people work hard to build a WhatsApp channel and gather followers, but when it is time to sell or grow, the right buyer or the right promotion is hard to find. Business owners, on the other hand, need a ready audience but worry about scams. AH WhatsApp Channel Dealing bridges that gap.",
+          "Our services include buying and selling ready-made WhatsApp channels, promotion packages on larger channels, channel setup and growth services, and legitimate Telegram bots for businesses. Every deal is confirmed in writing by email, so both sides have a clear record.",
         ],
       },
       {
-        h: "Hamara tareeqa-e-kaar",
+        h: "How we work",
         p: [
-          "Pehle details, phir deal. Buyer channel ki maloomat dekhta hai, order karta hai, aur deal email par confirm hoti hai. Seller apne channel ki details bhejta hai, hum jaiza le kar listing lagate hain. Payment aur admin access ki muntaqili ka amal pehle se wazeh kar diya jata hai — koi chhupi hui baat nahi.",
-          "Account safety hamari pehchan hai: hum kabhi OTP ya verification code nahi mangte, aur apne blog ke zariye logon ko scam se bachne ki maloomat bhi dete hain.",
+          "Details first, then the deal. A buyer reviews the channel information, places an order, and the deal is confirmed by email. A seller sends their channel details, we review them and publish the listing. The payment method and admin-access transfer process are explained in advance — nothing is hidden.",
+          "Account safety is part of who we are: we never ask for your OTP or verification code, and our blog helps people recognise and avoid scams.",
         ],
       },
       {
-        h: "Hamari pehchan — AH Logo",
+        h: "Our identity — the AH logo",
         p: [
-          "Hamara AH logo hamari soch ki alamat hai: tez, focused aur professional dealing — lekin hamesha imandari ke saath. Dark premium design ke peeche maqsad sirf khoobsurti nahi; hum chahte hain ke har visitor ko pehle lamhe se ek sanjeeda, bharosay ke qabil marketplace ka ehsaas ho.",
+          "Our AH logo represents how we work: fast, focused, and professional dealing — always with honesty. The dark, premium design is about more than looks; we want every visitor to feel, from the first moment, that this is a serious marketplace they can trust.",
         ],
       },
       {
-        h: "Rabta",
+        h: "Contact",
         p: [
-          `Kisi bhi sawal, order ya sell request ke liye humein email karein: ${CONTACT_EMAIL}. Hum har email ka jawab dene ki koshish karte hain.`,
+          `For any question, order, or sell request, email us at ${CONTACT_EMAIL}. We do our best to reply to every email.`,
         ],
       },
     ],
@@ -2901,37 +2971,38 @@ const POLICY_CONTENT: Record<
   contact: {
     title: "Contact Us",
     intro:
-      "Sawal hai, order confirm karna hai, ya apna channel bechna hai? Hum se rabta karna asaan hai — sirf ek email.",
+      "Have a question, need to confirm an order, or want to sell your channel? Getting in touch is easy — just send one email.",
     sections: [
       {
-        h: "Email par rabta karein",
+        h: "Contact us by email",
         p: [
-          `Hamara official email hai: ${CONTACT_EMAIL}. Order, sell request, promotion, Telegram bot ya kisi bhi sawal ke liye isi email par likhein. Behtar jawab ke liye subject mein apna maqsad wazeh likhein, masalan \"Order #12 confirm karein\" ya \"Channel bechna hai — 10K followers\".`,
-          "Hum aam tor par 24 ghanton ke andar jawab dene ki koshish karte hain. Agar jawab na mile to spam/junk folder bhi check kar lein.",
+          `Our official email address is ${CONTACT_EMAIL}. Write to us there about orders, sell requests, promotion, Telegram bots, or any other question. For a faster, clearer reply, state your purpose in the subject line — for example, \"Please confirm order #12\" or \"Channel for sale — 10K followers\".`,
+          "We aim to reply within 24 hours. If you do not hear back, please also check your spam or junk folder.",
         ],
       },
       {
-        h: "Website ke zariye",
+        h: "Through the website",
         p: [
-          "Aap website par account bana kar order place kar sakte hain aur Sell Your Channel form bhar sakte hain. Dono surat mein deal ki tasdeeq email par hi hoti hai, taake har baat likhi hui mehfooz rahe.",
+          "You can also create an account on the website to place an order, or complete the Sell Your Channel form. In both cases, the deal itself is confirmed by email, so everything stays safely in writing.",
         ],
       },
       {
-        h: "Ahem yaad-dehani",
+        h: "Important reminder",
         p: [
-          "Hum sirf isi email se rabta karte hain. Hum kabhi OTP, verification code, PIN ya password nahi mangte, aur na hi kisi aur number ya account se payment mangte hain. Agar koi hamare naam par aisi baat kare to wo fraud hai — use block karein aur humein email par bata dein.",
+          "We only ever contact you from this email address. We never ask for your OTP, verification code, PIN, or password, and we never request payment through any other number or account. If anyone does this in our name, it is fraud — block them and let us know by email.",
         ],
       },
     ],
   },
 };
 
+
 function PolicyPage({ pageKey, onBack, openPolicy }: { pageKey: PolicyKey; onBack: () => void; openPolicy: (k: PolicyKey) => void }) {
   const page = POLICY_CONTENT[pageKey];
   return (
     <main className="bubbles mx-auto max-w-4xl px-4 py-12">
       <button type="button" className={btnGhost} onClick={onBack}>
-        ← Website Par Wapis
+        ← Back to Website
       </button>
       <h1 className="font-display mt-6 text-4xl font-extrabold">
         <span className="grad-text">{page.title}</span>
@@ -2950,7 +3021,7 @@ function PolicyPage({ pageKey, onBack, openPolicy }: { pageKey: PolicyKey; onBac
       ))}
       {pageKey === "contact" && (
         <a href={`mailto:${CONTACT_EMAIL}`} className={`${btnPrimary} glow-pulse mt-8 px-7 py-3`}>
-          <Mail className="h-5 w-5" /> {CONTACT_EMAIL} Par Email Karein
+          <Mail className="h-5 w-5" /> Email Us at {CONTACT_EMAIL}
         </a>
       )}
       <nav className="mt-12 flex flex-wrap gap-2 border-t border-[var(--border)] pt-6" aria-label="Policy pages">
@@ -2990,8 +3061,8 @@ function AdminSetupCard({ token, onClaimed }: { token: string; onClaimed: () => 
     return (
       <div className={`${cardCls} reveal revealed mt-8 p-6 text-center`}>
         <ShieldCheck className="mx-auto h-8 w-8 text-emerald-300" />
-        <p className="font-display mt-2 font-extrabold">Mubarak! Aap admin ban gaye hain.</p>
-        <p className="mt-1 text-sm text-[var(--dim)]">Admin Panel ab yahin khul jayega.</p>
+        <p className="font-display mt-2 font-extrabold">Congratulations — you are now an administrator.</p>
+        <p className="mt-1 text-sm text-[var(--dim)]">The Admin Panel will now open on this page.</p>
       </div>
     );
   }
@@ -3001,31 +3072,43 @@ function AdminSetupCard({ token, onClaimed }: { token: string; onClaimed: () => 
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
-        if (!code.trim()) return setError("Setup code likhein.");
+        if (!code.trim()) return setError("Please enter your owner setup code.");
         claim.mutate();
       }}
     >
-      <h2 className="font-display flex items-center gap-2 font-extrabold">
-        <ShieldCheck className="h-5 w-5 text-emerald-300" /> Owner Admin Setup
+      <h2 className="font-display flex items-center gap-2 text-lg font-extrabold">
+        <ShieldCheck className="h-5 w-5 text-emerald-300" /> Owner Setup — Activate Admin Access
       </h2>
-      <p className="mt-1 text-sm text-[var(--dim)]">
-        Agar aap is website ke owner hain to apna private admin setup code yahan lagayein. Ye code sirf ek
-        dafa kaam karta hai — admin banne ke baad band ho jata hai.
+      <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+        If you are the owner of this website, enter your private one-time setup code below to grant
+        this account full administrator access. The code works only once and is permanently disabled
+        as soon as admin access is activated.
       </p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <label className="sr-only" htmlFor="admin-setup-code">Admin setup code</label>
-        <input
-          id="admin-setup-code"
-          {...FIELDS.claimAdmin.code}
-          className={inputCls}
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="AH-XXXXXX-XXXXXX"
-          autoComplete="off"
-        />
-        <button type="submit" className={`${btnPrimary} shrink-0`} disabled={claim.isPending}>
-          {claim.isPending ? "Check ho raha hai…" : "Admin Banayein"}
-        </button>
+      <div className="mt-5">
+        <label className={labelCls} htmlFor="admin-setup-code">
+          Owner setup code (access code)
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id="admin-setup-code"
+            {...FIELDS.claimAdmin.code}
+            className={`${inputCls} font-mono tracking-wider uppercase`}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="AH-XXXXXX-XXXXXX"
+            autoComplete="off"
+            aria-describedby="admin-setup-code-help"
+          />
+          <button type="submit" className={`${btnPrimary} shrink-0`} disabled={claim.isPending}>
+            {claim.isPending ? "Verifying code…" : "Activate Admin Access"}
+          </button>
+        </div>
+        <p id="admin-setup-code-help" className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
+          You will find this code in the private setup details provided to you when the website was
+          handed over. Keep it secret — never share it by email, chat, or screenshot. If the code is
+          rejected, check for typing mistakes (including hyphens) and try again; a code that has
+          already been used cannot be used a second time.
+        </p>
       </div>
       {error && (
         <p className="mt-3 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">

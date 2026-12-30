@@ -19,7 +19,7 @@ async function call(action: string, args: unknown): Promise<unknown> {
   });
   const data = (await res.json().catch(() => null)) as { error?: string } | null;
   if (!res.ok) {
-    throw new Error(data?.error || "Server se jawab nahi aaya, dobara try karein");
+    throw new Error(data?.error || "No response from the server. Please try again.");
   }
   return data;
 }

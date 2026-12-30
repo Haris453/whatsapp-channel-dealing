@@ -1,5 +1,5 @@
-// AH logo (Haris ki di hui picture), text form mein rakha hai taake
-// GitHub par binary file ke baghair push ho sake. Design same hai.
+// AH logo (owner-supplied artwork), stored as text so it can be
+// pushed to GitHub without a binary file. The design is unchanged.
 const logoImg =
   "data:image/webp;base64," +
   "UklGRlyoAQBXRUJQVlA4IFCoAQBwFgSdASqAAoACPj0aikOiIaEjK9fLyGAHiU3GJyVE+QtSFHEUdCvPUyH9jzj+tHQf67+//53/" +

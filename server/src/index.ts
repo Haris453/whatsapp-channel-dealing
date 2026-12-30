@@ -9,8 +9,8 @@ import { randomBytes } from "node:crypto";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-// drizzle ka better-sqlite3 driver native module import karta hai, is liye
-// session/db seedha construct karte hain — client hamara node:sqlite shim hai.
+// The drizzle better-sqlite3 driver imports a native module, so the
+// session/db are constructed directly with our node:sqlite shim as client.
 import { BetterSQLiteSession } from "drizzle-orm/better-sqlite3/session";
 import { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core";
@@ -38,8 +38,8 @@ const PORT = Number(process.env.PORT || 3000);
 const DB_PATH = process.env.DATABASE_PATH || join(ROOT_DIR, "data", "app.db");
 mkdirSync(dirname(DB_PATH), { recursive: true });
 
-// Node ke built-in node:sqlite ko better-sqlite3 jaisi shakal di gayi hai
-// taake koi npm install / native module na chahiye ho. Sirf Node.js chahiye.
+// Node's built-in node:sqlite is wrapped to look like better-sqlite3,
+// so no native module is needed — only Node.js itself.
 class SqliteShim {
   private db: DatabaseSync;
   constructor(path: string) { this.db = new DatabaseSync(path); }
@@ -146,16 +146,16 @@ CREATE TABLE IF NOT EXISTS popup_settings (
 );
 `);
 
-// Purani sample copy mein admin ka zikr tha — main website par wo hint
-// nahi rehna chahiye, is liye mojooda database mein bhi saaf kar dein.
+// Legacy sample copy cleanup: older databases may still hold sample text
+// that referenced the admin panel. Strip those hints from public copy.
 try {
   sqlite.exec(`
     UPDATE listings SET description = replace(replace(replace(description,
-      'Admin panel se apni asal channel listing lagayein', 'asal listing jald lag jayegi'),
-      'Admin panel se replace karein', 'asal listing jald lag jayegi'),
-      'Admin panel se asal rates lagayein', 'asal rates jald lag jayenge');
+      'Admin panel se apni asal channel listing lagayein', 'the real listing will be added soon'),
+      'Admin panel se replace karein', 'the real listing will be added soon'),
+      'Admin panel se asal rates lagayein', 'final rates will be added soon');
     UPDATE popup_settings SET body_text = replace(body_text,
-      'Admin panel se apna ad lagayein', 'asal ad jald lag jayega');
+      'Admin panel se apna ad lagayein', 'the real advertisement will be added soon');
   `);
 } catch {}
 
@@ -212,7 +212,7 @@ const server = createServer(async (req, res) => {
       } catch (err) {
         if (err instanceof ZodError) {
           const first = err.issues[0];
-          return sendJson(res, 400, { error: first?.message || "Ghalat maloomat bheji gayi" });
+          return sendJson(res, 400, { error: first?.message || "Invalid request. Please check the details you entered." });
         }
         const message = err instanceof Error ? err.message : "Server error";
         return sendJson(res, 400, { error: message });
@@ -239,7 +239,7 @@ const server = createServer(async (req, res) => {
     });
     res.end(req.method === "HEAD" ? undefined : body);
   } catch {
-    sendJson(res, 500, { error: "Website files nahi milein — zip dobara naye folder mein unzip karein" });
+    sendJson(res, 500, { error: "Website files were not found. Please rebuild the site and try again." });
   }
 });
 
@@ -258,10 +258,10 @@ if (!process.env.ADMIN_SETUP_CODE) {
       console.log("");
       console.log("==================================================");
       console.log("  ADMIN SETUP CODE: " + code);
-      console.log("  Browser mein /ah-admin-panel khol kar account");
-      console.log("  banayein, phir wahan ye code daalein, aap admin ban");
-      console.log("  jayenge. Ye code data/admin-setup-code.txt");
-      console.log("  mein bhi save hai. Kisi ko na batayein.");
+      console.log("  Open /ah-admin-panel in your browser, create the");
+      console.log("  owner account, then enter this code there to");
+      console.log("  activate admin access. This code is also saved in");
+      console.log("  data/admin-setup-code.txt. Keep it secret.");
       console.log("==================================================");
       console.log("");
     }
@@ -271,9 +271,9 @@ if (!process.env.ADMIN_SETUP_CODE) {
 server.on("error", (err: NodeJS.ErrnoException) => {
   if (err.code === "EADDRINUSE") {
     console.log("");
-    console.log("ERROR: Port " + PORT + " pehle se istemal mein hai.");
-    console.log("Lagta hai purana server abhi chal raha hai — purani");
-    console.log("kaali window band karke phir start karein.");
+    console.log("ERROR: Port " + PORT + " is already in use.");
+    console.log("Another server instance may still be running.");
+    console.log("Close the old terminal window, then start again.");
     process.exit(1);
   }
   throw err;
@@ -281,10 +281,10 @@ server.on("error", (err: NodeJS.ErrnoException) => {
 
 server.listen(PORT, () => {
   console.log("==================================================");
-  console.log("  AH WhatsApp Channel Dealing chal raha hai!");
-  console.log("  Browser mein ye kholein: http://localhost:" + PORT);
-  console.log("  Admin Panel (sirf owner): http://localhost:" + PORT + "/ah-admin-panel");
-  console.log("  Band karne ke liye is window mein Ctrl+C dabayein.");
+  console.log("  AH WhatsApp Channel Dealing is running.");
+  console.log("  Website: http://localhost:" + PORT);
+  console.log("  Admin Panel (owner only): http://localhost:" + PORT + "/ah-admin-panel");
+  console.log("  Press Ctrl+C in this window to stop the server.");
   console.log("==================================================");
   console.log(`Database: ${DB_PATH}`);
 

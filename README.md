@@ -1,78 +1,104 @@
 # AH WhatsApp Channel Dealing — Source Code
 
-Ye wohi website hai jo live chal rahi hai: wohi design, wohi pages, wohi
-features. Front end React + Tailwind hai (`client/`), back end Node.js +
-SQLite hai (`server/`). Contact sirf email hai: **up14042006@gmail.com**.
+This is the complete source code of the live website: the same design, the
+same pages and the same features. The front end is built with React and
+Tailwind CSS (`client/`), and the back end runs on Node.js with SQLite
+(`server/`). Contact is by email only: **up14042006@gmail.com**.
 
-Features: Channels Buy & Sell marketplace (search/filter/sort/cart/order),
-Sell Your Channel form, Promotion packages, WhatsApp Services, Telegram Bot
-(sirf legitimate bots), Deal Screenshots gallery, Blog, Sign Up / Sign In,
-sign-in ke baad popup ad, phir Dashboard, aur mukammal Admin Panel (popup
-ad, listings, orders, sell requests, blog, gallery).
+Features: a Channels Buy & Sell marketplace (search, filters, sorting, cart
+and ordering), a Sell Your Channel form, Promotion packages, WhatsApp
+Services, Telegram Bot services (legitimate bots only), a Deal Screenshots
+gallery, a Blog, Sign Up / Sign In, a popup advertisement shown after
+sign-in followed by the Dashboard, and a complete Admin Panel (popup
+advertisement, listings, orders, sell requests, blog and gallery).
 
-## Local chalana
+## Running Locally
 
 ```bash
 npm install
-cp .env.example .env   # .env mein apna ADMIN_SETUP_CODE likhein
-npm run build          # dist/client + server.mjs ban jayenge
+cp .env.example .env   # set your own ADMIN_SETUP_CODE in .env
+npm run build          # produces dist/client and server.mjs
 npm start              # node --experimental-sqlite server.mjs (Node 22.5+)
 ```
 
-Phir browser mein kholein: http://localhost:3000
+Then open the site in your browser: http://localhost:3000
 
-## Admin banna (pehli dafa)
+## Becoming the Administrator (First-Time Setup)
 
-1. `.env` ya hosting ke environment variables mein `ADMIN_SETUP_CODE` apna
-   khufiya code set karein (khud choose karein, kisi ko na batayein).
-2. Browser mein alag admin path kholein: http://localhost:3000/ah-admin-panel
-   (Admin Panel main website ke kisi menu/button/dashboard se nahi khulta —
-   sirf yehi direct path hai. Ye path kisi ko na batayein.)
-3. Wahan apna account Sign Up karein, phir wohi setup code daalein — aap
-   admin ban jayenge aur Admin Panel wahin khul jayega.
-4. Ek dafa admin ban gaya to setup code dobara kaam nahi karega.
+1. Set `ADMIN_SETUP_CODE` to a private code of your own choosing in `.env`
+   or in your hosting provider's environment variables. Keep it secret and
+   do not share it with anyone. If you do not set it, the server generates
+   a code automatically on first start and prints it in the server console
+   and in `data/admin-setup-code.txt` — check there for your code.
+2. Open the separate admin path in your browser:
+   http://localhost:3000/ah-admin-panel
+   (The Admin Panel is not linked from any menu, button or dashboard on the
+   main website; this direct path is the only way in. Do not share it.)
+3. Create your account there with Sign Up, then enter the setup code. You
+   will become the administrator and the Admin Panel will open.
+4. Once an administrator exists, the setup code stops working and cannot be
+   used again.
 
-Note: live website par admin Muse ke owner sign-in se banta tha; aap ki
-apni hosting par woh sign-in nahi hota, is liye ye setup code wala tareeqa
-hai. Yehi ek farq hai, baqi website bilkul wohi hai.
+Note: on the original live website, administrator access was granted through
+the owner's sign-in. That sign-in does not exist on your own hosting, which
+is why this setup-code method is used instead. This is the only difference;
+the rest of the website is exactly the same.
 
-## Hosting par lagana (Node.js hosting lazmi hai)
+## Deploying to Hosting (Node.js Hosting Required)
 
-Ye sirf static website nahi hai — back end (accounts, orders, admin) Node
-server par chalta hai. Is liye **Node.js support wali hosting** chahiye
-(masalan VPS, Railway, Render, Fly.io, ya cPanel ki Node.js app wali
-hosting). Sirf static hosting (sirf HTML files wali) par back end nahi
-chalega.
+This is not a static website: the back end (accounts, orders and the Admin
+Panel) runs on a Node.js server. You therefore need **hosting with Node.js
+support**, such as a VPS, Railway, Render, Fly.io, or cPanel hosting with a
+Node.js app option. The back end will not run on static-only hosting (plain
+HTML file hosting).
 
 Steps:
 
-1. Poora folder hosting par upload karein (ya Git se deploy karein).
-2. Environment variables set karein: `ADMIN_SETUP_CODE` (apna code),
-   `PORT` (hosting aksar khud deti hai), `DATABASE_PATH` (agar chahiye to).
+1. Upload the entire folder to your hosting, or deploy it from Git.
+2. Set the environment variables: `ADMIN_SETUP_CODE` (your private code),
+   `PORT` (most hosts provide this automatically) and `DATABASE_PATH` (if
+   required).
 3. Build command: `npm install && npm run build`
-4. Start command: `npm start` (ya `node --experimental-sqlite server.mjs`)
-5. Domain ko is app ki taraf point karein aur HTTPS on karein.
+4. Start command: `npm start` (or `node --experimental-sqlite server.mjs`)
+5. Point your domain to the app and enable HTTPS.
 
-**Database note:** Data ek SQLite file (`data/app.db`) mein save hota hai.
-Hosting par ye file **persist** honi chahiye (persistent disk/volume on
-karein), warna restart/redeploy par accounts aur orders ur sakte hain.
-Waqtan fawaqtan `data/app.db` ka backup bhi rakh lein.
+### Deploying on Render
 
-## Sample data
+1. Push this folder to a private GitHub repository (see
+   `GITHUB-PUSH-AUR-LIVE.txt`).
+2. On render.com, choose **New → Web Service** and connect the repository.
+3. Build command: `npm install && npm run build`
+4. Start command: `npm start`
+5. Add the environment variable `ADMIN_SETUP_CODE` with your private code.
 
-Pehli dafa chalne par 12 sample listings (jin par wazeh "Sample" likha hai),
-4 blog articles aur ek sample popup ad khud ban jata hai. Admin panel se
-sample listings delete karke apni asal listings, prices aur deal
-screenshots lagayein.
+**Free-tier notes:** Render's free web services spin down after a period of
+inactivity, so the first visit after a quiet period can take a while to
+load, and the free tier does not include a persistent disk. That makes the
+free tier suitable for testing, but for the live business use a paid
+instance with a persistent disk attached (see the database note below).
+Always check Render's current free-tier terms, as they may change.
 
-## Files
+**Database note:** All data is stored in a single SQLite file
+(`data/app.db`). On your hosting, this file **must persist**: enable a
+persistent disk or volume and point `DATABASE_PATH` to a file on that disk,
+otherwise accounts and orders may be lost on restart or redeployment. Keep
+regular backups of `data/app.db` as well.
 
-- `client/src/App.tsx` — poori website (pages, marketplace, dashboard, admin)
-- `client/src/theme.css` — dark animated theme
-- `client/src/assets/logo.png` — AH logo
-- `client/index.html` — title/meta/SEO tags
-- `server/src/actions.ts` — saari backend logic (auth, orders, admin…)
+## Sample Data
+
+On first run, the site automatically creates 12 sample listings (clearly
+marked "Sample"), 4 blog articles and one sample popup advertisement. Use
+the Admin Panel to delete the sample listings and add your real listings,
+prices and deal screenshots.
+
+## Project Files
+
+- `client/src/App.tsx` — the complete website (pages, marketplace, dashboard, admin)
+- `client/src/theme.css` — the dark animated theme
+- `client/src/assets/logo.png` — the AH logo
+- `client/index.html` — title, meta and SEO tags
+- `server/src/actions.ts` — all back-end logic (authentication, orders, admin, etc.)
 - `server/src/schema.ts` — database tables
-- `server/src/index.ts` — Node server (static files + `/actions` API, built-in `node:sqlite`, koi native module nahi)
-- Admin Panel ka alag path: `/ah-admin-panel` (main website se link nahi hai)
-- `.env.example` — environment variables ki misaal
+- `server/src/index.ts` — the Node.js server (static files plus the `/actions` API, using the built-in `node:sqlite`; no native modules required)
+- Admin Panel path: `/ah-admin-panel` (not linked from the main website)
+- `.env.example` — example environment variables
