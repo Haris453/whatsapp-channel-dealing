@@ -28,16 +28,21 @@ Then open the site in your browser: http://localhost:3000
 1. Set `ADMIN_SETUP_CODE` to a private code of your own choosing in `.env`
    or in your hosting provider's environment variables. Keep it secret and
    do not share it with anyone. If you do not set it, the server generates
-   a code automatically on first start and prints it in the server console
-   and in `data/admin-setup-code.txt` — check there for your code.
+   a code automatically and prints it in the server logs on every start as
+   `OWNER SETUP / RECOVERY CODE` (also saved in `data/admin-setup-code.txt`).
+   On Render, open your service and then **Logs** to read the current code.
 2. Open the separate admin path in your browser:
    http://localhost:3000/ah-admin-panel
    (The Admin Panel is not linked from any menu, button or dashboard on the
    main website; this direct path is the only way in. Do not share it.)
 3. Create your account there with Sign Up, then enter the setup code. You
    will become the administrator and the Admin Panel will open.
-4. Once an administrator exists, the setup code stops working and cannot be
-   used again.
+4. Once an administrator exists, no new administrator can be claimed. The
+   same code then works as your **owner password-recovery code**: if you
+   forget the owner password, open `/ah-admin-panel`, choose
+   **Forgot owner password?**, and enter the owner email, the recovery code
+   (from the server logs, or your `ADMIN_SETUP_CODE` value) and a new
+   password. Several wrong attempts pause recovery for a short time.
 
 Note: on the original live website, administrator access was granted through
 the owner's sign-in. That sign-in does not exist on your own hosting, which

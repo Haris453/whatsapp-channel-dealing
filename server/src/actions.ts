@@ -10,10 +10,13 @@ import * as schema from "./schema";
 
 export const CONTACT_EMAIL = "up14042006@gmail.com";
 
-// One-time admin setup: the site owner sets their own private setup code
-// in the ADMIN_SETUP_CODE environment variable on their hosting. Claiming
-// works once — as soon as an admin exists, the code is dead. No setup code
-// or hash is shipped in this source package.
+// Owner setup / recovery code: the site owner sets their own private code
+// in the ADMIN_SETUP_CODE environment variable on their hosting (or the
+// server generates one and prints it in the server logs). Claiming admin
+// works once — as soon as an admin exists, no new admin can be claimed —
+// but the same code remains the owner password-recovery code, so the
+// owner can reset a forgotten password from /ah-admin-panel. No code or
+// hash is shipped in this source package.
 
 const emailField = z
   .string()
@@ -128,6 +131,58 @@ async function hashPassword(password: string, saltHex: string): Promise<string> 
     256,
   );
   return toHex(new Uint8Array(bits));
+}
+
+
+// Timing-safe string comparison (compare SHA-256 digests byte by byte so
+// neither length nor content leaks through response timing).
+async function timingSafeEqualText(a: string, b: string): Promise<boolean> {
+  const [da, db] = await Promise.all([
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(a)),
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(b)),
+  ]);
+  const ba = new Uint8Array(da);
+  const bb = new Uint8Array(db);
+  let diff = 0;
+  for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i];
+  return diff === 0;
+}
+
+// Brute-force protection for setup/recovery code attempts: a few wrong
+// tries lock further attempts for a while (per email and overall).
+const codeAttempts = new Map<string, { fails: number; lockedUntil: number }>();
+const CODE_MAX_FAILS = 5;
+const CODE_GLOBAL_MAX_FAILS = 20;
+const CODE_LOCK_MS = 15 * 60 * 1000;
+function codeLockRemainingMs(key: string): number {
+  const now = Date.now();
+  const own = codeAttempts.get(key);
+  const global = codeAttempts.get("__global__");
+  return Math.max(0, (own?.lockedUntil ?? 0) - now, (global?.lockedUntil ?? 0) - now);
+}
+function recordCodeFailure(key: string) {
+  const now = Date.now();
+  for (const [k, max] of [[key, CODE_MAX_FAILS], ["__global__", CODE_GLOBAL_MAX_FAILS]] as const) {
+    const entry = codeAttempts.get(k) ?? { fails: 0, lockedUntil: 0 };
+    entry.fails += 1;
+    if (entry.fails >= max) {
+      entry.lockedUntil = now + CODE_LOCK_MS;
+      entry.fails = 0;
+    }
+    codeAttempts.set(k, entry);
+  }
+}
+function clearCodeFailures(key: string) {
+  codeAttempts.delete(key);
+}
+function assertCodeNotLocked(key: string) {
+  const remaining = codeLockRemainingMs(key);
+  if (remaining > 0) {
+    const minutes = Math.max(1, Math.ceil(remaining / 60000));
+    throw new Error(
+      `Too many incorrect attempts. Please wait about ${minutes} minute${minutes === 1 ? "" : "s"} and try again.`,
+    );
+  }
 }
 
 // ---------- row serializers ----------
@@ -665,7 +720,7 @@ export const Actions = {
 
   claimAdmin: defineAction({
     description:
-      "One-time admin setup: the signed-in owner enters the private setup code set in the ADMIN_SETUP_CODE environment variable to become admin. Works only while no admin exists; afterwards the code is dead.",
+      "One-time admin setup: the signed-in owner enters the private setup code set in the ADMIN_SETUP_CODE environment variable to become admin. Works only while no admin exists; afterwards no new admin can be claimed, and the same code serves as the owner password-recovery code.",
     request: z.object({ token: tokenField, code: z.string().trim().min(4).max(60) }),
     response: z.object({ user: userOut }),
     async handler(ctx, args) {
@@ -675,10 +730,13 @@ export const Actions = {
       if (admins.length > 0 && user.isAdmin !== 1) {
         throw new Error("An administrator account already exists, so the setup code can no longer be used.");
       }
+      assertCodeNotLocked(user.email);
       const setupCode = process.env.ADMIN_SETUP_CODE ?? "";
-      if (!setupCode || args.code !== setupCode) {
+      if (!setupCode || !(await timingSafeEqualText(args.code, setupCode))) {
+        recordCodeFailure(user.email);
         throw new Error("Incorrect setup code.");
       }
+      clearCodeFailures(user.email);
       const [promoted] = await db
         .update(schema.users)
         .set({ isAdmin: 1 })
@@ -687,6 +745,43 @@ export const Actions = {
       if (!promoted) throw new Error("Administrator setup could not be completed. Please try again.");
       ctx.invalidateQueries();
       return { user: pubUser(promoted) };
+    },
+  }),
+
+  resetOwnerPassword: defineAction({
+    description:
+      "Owner password recovery: the existing administrator resets a forgotten password using the private owner recovery code (the ADMIN_SETUP_CODE value, or the code printed in the server logs). Only an existing admin account can be reset — this never creates or promotes an account. All existing sessions are invalidated.",
+    request: z.object({
+      email: emailField,
+      code: z.string().trim().min(4).max(60),
+      newPassword: z.string().min(6, "Password must be at least 6 characters").max(100),
+      confirmPassword: z.string().min(6).max(100),
+    }),
+    response: z.object({ ok: z.boolean() }),
+    async handler(ctx, args) {
+      if (args.newPassword !== args.confirmPassword) {
+        throw new Error("The new passwords do not match. Please enter the same password twice.");
+      }
+      assertCodeNotLocked(args.email);
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.users).where(eq(schema.users.email, args.email)).limit(1);
+      const user = rows[0];
+      const recoveryCode = process.env.ADMIN_SETUP_CODE ?? "";
+      const codeOk = recoveryCode !== "" && (await timingSafeEqualText(args.code, recoveryCode));
+      if (!user || user.isAdmin !== 1 || !codeOk) {
+        recordCodeFailure(args.email);
+        throw new Error("Incorrect email address or recovery code.");
+      }
+      clearCodeFailures(args.email);
+      const salt = randomHex(16);
+      await db
+        .update(schema.users)
+        .set({ salt, passwordHash: await hashPassword(args.newPassword, salt) })
+        .where(eq(schema.users.id, user.id));
+      // Invalidate every existing session for the owner account.
+      await db.delete(schema.sessions).where(eq(schema.sessions.userId, user.id));
+      ctx.invalidateQueries();
+      return { ok: true };
     },
   }),
 

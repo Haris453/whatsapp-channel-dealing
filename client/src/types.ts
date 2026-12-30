@@ -61,6 +61,10 @@ export interface Actions {
     response: { request: SellOut; contactEmail: string };
   };
   claimAdmin: { request: { token: string; code: string }; response: { user: UserOut } };
+  resetOwnerPassword: {
+    request: { email: string; code: string; newPassword: string; confirmPassword: string };
+    response: { ok: boolean };
+  };
   adminData: {
     request: { token: string };
     response: {

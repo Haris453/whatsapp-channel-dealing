@@ -240,6 +240,7 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [showRecovery, setShowRecovery] = useState(false);
   const [popupAd, setPopupAd] = useState<Popup | null>(null);
   const [category, setCategory] = useState<Category | "all">("all");
   const [search, setSearch] = useState("");
@@ -533,10 +534,19 @@ export function App() {
               >
                 Create Owner Account
               </button>
+              <button
+                type="button"
+                className="mt-4 text-sm font-semibold text-emerald-300 underline-offset-4 transition hover:text-emerald-200 hover:underline"
+                onClick={() => setShowRecovery((v) => !v)}
+                aria-expanded={showRecovery}
+              >
+                Forgot owner password?
+              </button>
+              {showRecovery && <OwnerRecoveryCard onDone={() => setShowRecovery(false)} />}
               <p className="mt-5 border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--dim)]">
                 First time here? Create your owner account, then sign in and enter your private
-                one-time setup code to activate administrator access. Never share that code with
-                anyone.
+                owner setup code to activate administrator access. Keep that code safe — it is also
+                your password-recovery code. Never share it with anyone.
               </p>
             </div>
           </main>
@@ -547,8 +557,8 @@ export function App() {
               <h1 className="font-display mt-4 text-2xl font-extrabold">Access Denied</h1>
               <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
                 The account <span className="font-semibold text-[var(--text)]">{user.email}</span> does not
-                have administrator access. If you are the website owner, enter your private one-time
-                setup code below to activate admin access for this account.
+                have administrator access. If you are the website owner, enter your private
+                owner setup code below to activate admin access for this account.
               </p>
             </div>
             <AdminSetupCard token={token} onClaimed={() => void qc.invalidateQueries({ queryKey: ["me"] })} />
@@ -3045,6 +3055,131 @@ function PolicyPage({ pageKey, onBack, openPolicy }: { pageKey: PolicyKey; onBac
   );
 }
 
+
+function OwnerRecoveryCard({ onDone }: { onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const reset = useMutation({
+    mutationFn: () =>
+      api.resetOwnerPassword({
+        email: email.trim(),
+        code: code.trim(),
+        newPassword,
+        confirmPassword,
+      }),
+    onSuccess: () => setDone(true),
+    onError: (e) => setError(e.message),
+  });
+  if (done) {
+    return (
+      <div className="mt-5 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 text-left" role="status">
+        <ShieldCheck className="h-7 w-7 text-emerald-300" />
+        <p className="font-display mt-2 font-extrabold">Owner password reset successfully.</p>
+        <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+          All previous sessions have been signed out. Please sign in above with your new password,
+          and store it somewhere safe this time.
+        </p>
+        <button type="button" className={`${btnGhost} mt-4`} onClick={onDone}>
+          Back to Sign In
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form
+      className="mt-5 rounded-2xl border border-[var(--border)] bg-black/30 p-5 text-left"
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        setError("");
+        if (!email.trim()) return setError("Please enter the owner email address.");
+        if (!code.trim()) return setError("Please enter your owner recovery code.");
+        if (newPassword.length < 6) return setError("Password must be at least 6 characters.");
+        if (newPassword !== confirmPassword)
+          return setError("The new passwords do not match. Please enter the same password twice.");
+        reset.mutate();
+      }}
+    >
+      <h2 className="font-display flex items-center gap-2 text-base font-extrabold">
+        <Lock className="h-5 w-5 text-emerald-300" /> Reset Owner Password
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+        Enter the owner email address and your private recovery code, then choose a new password.
+        You will find the recovery code in your hosting logs (on Render: your service, then Logs —
+        look for "OWNER SETUP / RECOVERY CODE"), or in the ADMIN_SETUP_CODE environment variable if
+        you set one. Never share that code with anyone.
+      </p>
+      <div className="mt-4 space-y-3">
+        <div>
+          <label className={labelCls} htmlFor="recovery-email">Owner email address</label>
+          <input
+            id="recovery-email"
+            {...FIELDS.resetOwnerPassword.email}
+            type="email"
+            className={inputCls}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            autoComplete="username"
+          />
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="recovery-code">Owner recovery code</label>
+          <input
+            id="recovery-code"
+            {...FIELDS.resetOwnerPassword.code}
+            className={`${inputCls} font-mono tracking-wider uppercase`}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="AH-XXXXXXXXXXXX"
+            autoComplete="off"
+          />
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="recovery-new-password">New password</label>
+          <input
+            id="recovery-new-password"
+            {...FIELDS.resetOwnerPassword.newPassword}
+            type="password"
+            className={inputCls}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="At least 6 characters"
+            autoComplete="new-password"
+          />
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="recovery-confirm-password">Confirm new password</label>
+          <input
+            id="recovery-confirm-password"
+            {...FIELDS.resetOwnerPassword.confirmPassword}
+            type="password"
+            className={inputCls}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Enter the new password again"
+            autoComplete="new-password"
+          />
+        </div>
+      </div>
+      {error && (
+        <p className="mt-3 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className={`${btnPrimary} mt-4 w-full py-3`} disabled={reset.isPending}>
+        {reset.isPending ? "Resetting password…" : "Reset Owner Password"}
+      </button>
+      <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">
+        For your protection, several incorrect attempts will pause recovery for a short time.
+      </p>
+    </form>
+  );
+}
+
 function AdminSetupCard({ token, onClaimed }: { token: string; onClaimed: () => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -3080,9 +3215,9 @@ function AdminSetupCard({ token, onClaimed }: { token: string; onClaimed: () => 
         <ShieldCheck className="h-5 w-5 text-emerald-300" /> Owner Setup — Activate Admin Access
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
-        If you are the owner of this website, enter your private one-time setup code below to grant
-        this account full administrator access. The code works only once and is permanently disabled
-        as soon as admin access is activated.
+        If you are the owner of this website, enter your private owner setup code below to grant
+        this account full administrator access. Admin access can be activated only once; afterwards
+        the same code becomes your password-recovery code, so keep it safe.
       </p>
       <div className="mt-5">
         <label className={labelCls} htmlFor="admin-setup-code">
@@ -3104,10 +3239,9 @@ function AdminSetupCard({ token, onClaimed }: { token: string; onClaimed: () => 
           </button>
         </div>
         <p id="admin-setup-code-help" className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-          You will find this code in the private setup details provided to you when the website was
-          handed over. Keep it secret — never share it by email, chat, or screenshot. If the code is
-          rejected, check for typing mistakes (including hyphens) and try again; a code that has
-          already been used cannot be used a second time.
+          You will find this code in your hosting logs (on Render: your service, then Logs — look
+          for "OWNER SETUP / RECOVERY CODE"), or in the ADMIN_SETUP_CODE environment variable if
+          you set one. Keep it secret — never share it by email, chat, or screenshot.
         </p>
       </div>
       {error && (

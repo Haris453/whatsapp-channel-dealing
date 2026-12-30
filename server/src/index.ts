@@ -243,28 +243,36 @@ const server = createServer(async (req, res) => {
   }
 });
 
+// Owner setup / recovery code. If ADMIN_SETUP_CODE is set in the hosting
+// environment, that private value is the code (never printed here). If it
+// is not set, the server generates a code, saves it in
+// data/admin-setup-code.txt, and prints it in the server logs on every
+// start — on hosts with an ephemeral filesystem (for example Render's
+// free tier) a fresh code is generated per deploy/restart, so always read
+// the current code from the latest logs. The code activates admin access
+// once, and afterwards serves as the owner password-recovery code for
+// "Forgot owner password?" on /ah-admin-panel.
 if (!process.env.ADMIN_SETUP_CODE) {
   try {
-    const admins = sqlite.prepare("SELECT id FROM users WHERE is_admin = 1 LIMIT 1").all();
-    if (admins.length === 0) {
-      const codeFile = join(ROOT_DIR, "data", "admin-setup-code.txt");
-      let code = "";
-      try { code = readFileSync(codeFile, "utf8").trim(); } catch {}
-      if (!code) {
-        code = "AH-" + randomBytes(4).toString("hex").toUpperCase();
-        writeFileSync(codeFile, code + "\n");
-      }
-      process.env.ADMIN_SETUP_CODE = code;
-      console.log("");
-      console.log("==================================================");
-      console.log("  ADMIN SETUP CODE: " + code);
-      console.log("  Open /ah-admin-panel in your browser, create the");
-      console.log("  owner account, then enter this code there to");
-      console.log("  activate admin access. This code is also saved in");
-      console.log("  data/admin-setup-code.txt. Keep it secret.");
-      console.log("==================================================");
-      console.log("");
+    const codeFile = join(ROOT_DIR, "data", "admin-setup-code.txt");
+    mkdirSync(dirname(codeFile), { recursive: true });
+    let code = "";
+    try { code = readFileSync(codeFile, "utf8").trim(); } catch {}
+    if (!code) {
+      code = "AH-" + randomBytes(6).toString("hex").toUpperCase();
+      writeFileSync(codeFile, code + "\n");
     }
+    process.env.ADMIN_SETUP_CODE = code;
+    console.log("");
+    console.log("==================================================");
+    console.log("  OWNER SETUP / RECOVERY CODE: " + code);
+    console.log("  First time: open /ah-admin-panel, create the owner");
+    console.log("  account, then enter this code to activate admin.");
+    console.log("  Forgot the owner password? Use \"Forgot owner");
+    console.log("  password?\" on /ah-admin-panel with this code.");
+    console.log("  Keep it secret — never share it with anyone.");
+    console.log("==================================================");
+    console.log("");
   } catch {}
 }
 
