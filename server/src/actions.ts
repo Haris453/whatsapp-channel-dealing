@@ -6,6 +6,7 @@
 
 import { defineAction, z, type ActionsModule, type Ctx } from "./runtime";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { lookup } from "node:dns/promises";
 import * as schema from "./schema";
 
 export const CONTACT_EMAIL = "up14042006@gmail.com";
@@ -533,6 +534,200 @@ async function requireAdmin(ctx: Ctx, token: string): Promise<UserRow> {
   return user;
 }
 
+// ---------- channel image auto-fetch (og:image) ----------
+// When the admin pastes a WhatsApp channel link, the server reads the
+// public page's og:image / twitter:image so the channel picture appears
+// automatically. SSRF-guarded: https only, no credentials, no private /
+// localhost / link-local addresses (checked via DNS on every hop),
+// limited redirects, timeout and response size. Only an https image
+// URL is returned; the page body is never stored or shown.
+
+function isPrivateIp(ip: string): boolean {
+  const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return (
+      a === 0 || a === 10 || a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      a >= 224
+    );
+  }
+  const lower = ip.toLowerCase();
+  return (
+    lower === "::1" || lower === "::" ||
+    lower.startsWith("fe80:") || lower.startsWith("fc") || lower.startsWith("fd") ||
+    lower.startsWith("::ffff:127.") || lower.startsWith("::ffff:10.") ||
+    lower.startsWith("::ffff:192.168.") || lower.startsWith("::ffff:169.254.")
+  );
+}
+
+async function assertPublicHttpsUrl(raw: string): Promise<URL> {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("Please paste a valid https:// channel link.");
+  }
+  if (url.protocol !== "https:" || url.username || url.password) {
+    throw new Error("Channel link must be a valid https:// link.");
+  }
+  const host = url.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+    throw new Error("That link cannot be used. Please paste the public channel link.");
+  }
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
+    if (isPrivateIp(host.replace(/^\[|\]$/g, ""))) {
+      throw new Error("That link cannot be used. Please paste the public channel link.");
+    }
+    return url;
+  }
+  let addresses: Array<{ address: string }>;
+  try {
+    addresses = await lookup(host, { all: true });
+  } catch {
+    throw new Error("We could not reach that link. Please check it and try again.");
+  }
+  if (!addresses.length || addresses.some((a) => isPrivateIp(a.address))) {
+    throw new Error("That link cannot be used. Please paste the public channel link.");
+  }
+  return url;
+}
+
+function decodeHtmlEntities(s: string): string {
+  return s
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+}
+
+function extractMetaImage(html: string, base: URL): string {
+  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const wanted = ["og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"];
+  for (const key of wanted) {
+    for (const tag of metas) {
+      const prop = tag.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+      if (prop !== key) continue;
+      const content = tag.match(/content\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (!content) continue;
+      try {
+        const img = new URL(decodeHtmlEntities(content.trim()), base);
+        if (img.protocol === "https:" && !img.username && !img.password) return img.toString();
+      } catch { /* keep looking */ }
+    }
+  }
+  return "";
+}
+
+async function fetchChannelImage(rawLink: string): Promise<string> {
+  let url = await assertPublicHttpsUrl(rawLink.trim());
+  for (let hop = 0; hop <= 3; hop++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        redirect: "manual",
+        signal: controller.signal,
+        headers: {
+          "user-agent": "Mozilla/5.0 (compatible; AHChannelDealing/1.0; +https://ah-whatsapp-channel-dealing.onrender.com)",
+          accept: "text/html,application/xhtml+xml",
+        },
+      });
+    } catch {
+      throw new Error("We could not open that channel link. Please check it, or upload the image manually.");
+    } finally {
+      clearTimeout(timer);
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location || hop === 3) break;
+      url = await assertPublicHttpsUrl(new URL(location, url).toString());
+      continue;
+    }
+    if (!res.ok) {
+      throw new Error("That channel page could not be opened, so its image could not be fetched. You can upload the image manually.");
+    }
+    const type = res.headers.get("content-type") ?? "";
+    if (!type.includes("text/html") && !type.includes("application/xhtml")) {
+      throw new Error("No channel image was found on that link. You can upload the image manually.");
+    }
+    const reader = res.body?.getReader();
+    if (!reader) break;
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    const MAX_BYTES = 512 * 1024;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BYTES) { await reader.cancel().catch(() => {}); break; }
+      chunks.push(value);
+      const soFar = new TextDecoder().decode(
+        chunks.reduce((acc, c) => { const n = new Uint8Array(acc.length + c.length); n.set(acc); n.set(c, acc.length); return n; }, new Uint8Array()),
+      );
+      if (/<\/head>/i.test(soFar)) { await reader.cancel().catch(() => {}); break; }
+    }
+    const html = new TextDecoder().decode(
+      chunks.reduce((acc, c) => { const n = new Uint8Array(acc.length + c.length); n.set(acc); n.set(c, acc.length); return n; }, new Uint8Array()),
+    );
+    const image = extractMetaImage(html, url);
+    if (image) {
+      await assertPublicHttpsUrl(image);
+      return downloadImageAsDataUri(image);
+    }
+    break;
+  }
+  throw new Error("No channel image was found on that link. You can upload the image manually.");
+}
+
+async function downloadImageAsDataUri(imageUrl: string): Promise<string> {
+  // Store the fetched picture itself (data URI in the database) so it
+  // keeps showing even if the source CDN link later expires.
+  let url = await assertPublicHttpsUrl(imageUrl);
+  for (let hop = 0; hop <= 3; hop++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        redirect: "manual",
+        signal: controller.signal,
+        headers: { "user-agent": "Mozilla/5.0 (compatible; AHChannelDealing/1.0)", accept: "image/jpeg,image/png,image/webp" },
+      });
+    } catch {
+      return imageUrl;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location || hop === 3) return imageUrl;
+      url = await assertPublicHttpsUrl(new URL(location, url).toString()).catch(() => url);
+      continue;
+    }
+    if (!res.ok) return imageUrl;
+    let type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (!["image/jpeg", "image/png", "image/webp"].includes(type)) {
+      // Some CDNs (WhatsApp's included) send no content-type: sniff the
+      // file signature instead of trusting the header.
+      if (buf[0] === 0xff && buf[1] === 0xd8) type = "image/jpeg";
+      else if (buf[0] === 0x89 && buf[1] === 0x50) type = "image/png";
+      else if (buf[0] === 0x52 && buf[1] === 0x49 && buf[8] === 0x57) type = "image/webp";
+      else return imageUrl;
+    }
+    if (!buf.byteLength || buf.byteLength > 2 * 1024 * 1024) return imageUrl;
+    let binary = "";
+    for (let i = 0; i < buf.length; i += 0x8000) {
+      binary += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    }
+    return `data:${type};base64,${btoa(binary)}`;
+  }
+  return imageUrl;
+}
+
 export const Actions = {
   getSite: defineAction({
     description: "Public site data: active listings, blog posts and deal gallery.",
@@ -881,6 +1076,17 @@ export const Actions = {
     },
   }),
 
+  fetchChannelImage: defineAction({
+    description: "Admin only: fetch the public channel picture (og:image) for a pasted channel link.",
+    request: z.object({ token: tokenField, channelLink: channelLinkField }),
+    response: z.object({ imageUrl: z.string() }),
+    async handler(ctx, args) {
+      await requireAdmin(ctx, args.token);
+      if (!args.channelLink) throw new Error("Please paste the channel link first.");
+      return { imageUrl: await fetchChannelImage(args.channelLink) };
+    },
+  }),
+
   saveListing: defineAction({
     description: "Admin only: add or edit a marketplace listing (channels, promotion packages, services, bots).",
     request: z.object({
@@ -900,6 +1106,13 @@ export const Actions = {
     async handler(ctx, args) {
       await requireAdmin(ctx, args.token);
       const db = ctx.db<typeof schema>();
+      // Auto image: if a channel link is given but no image was chosen,
+      // fetch the channel picture from the link. A manually uploaded /
+      // pasted image always wins. Fetch failure never blocks saving.
+      let imageUrl = args.imageUrl;
+      if (!imageUrl && args.channelLink) {
+        imageUrl = await fetchChannelImage(args.channelLink).catch(() => "");
+      }
       const values = {
         title: args.title,
         category: args.category,
@@ -908,7 +1121,7 @@ export const Actions = {
         followers: args.followers,
         badge: args.badge,
         channelLink: args.channelLink,
-        imageUrl: args.imageUrl,
+        imageUrl,
         active: args.active ? 1 : 0,
         isSample: 0,
       };

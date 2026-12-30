@@ -2720,6 +2720,35 @@ function ListingForm({
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [active, setActive] = useState(initial?.active ?? true);
   const [error, setError] = useState("");
+  const [imageStatus, setImageStatus] = useState("");
+  const [fetchingImage, setFetchingImage] = useState(false);
+  // A manually uploaded/pasted image wins over the auto-fetched one.
+  const manualImageRef = useRef(Boolean(initial?.imageUrl));
+  const lastFetchedLinkRef = useRef("");
+
+  const fetchImageFromLink = async (link: string) => {
+    const trimmed = link.trim();
+    if (!/^https:\/\/[^\s]+$/i.test(trimmed) || manualImageRef.current) return;
+    if (lastFetchedLinkRef.current === trimmed) return;
+    lastFetchedLinkRef.current = trimmed;
+    setFetchingImage(true);
+    setImageStatus("Fetching the channel image from your link…");
+    try {
+      const res = await api.fetchChannelImage({ token, channelLink: trimmed });
+      if (!manualImageRef.current) {
+        setImageUrl(res.imageUrl);
+        setImageStatus("Channel image added automatically. You can still upload a different image below.");
+      }
+    } catch (e) {
+      setImageStatus(
+        e instanceof Error
+          ? `${e.message} Manual upload below still works.`
+          : "The channel image could not be fetched automatically. Manual upload below still works.",
+      );
+    } finally {
+      setFetchingImage(false);
+    }
+  };
 
   const save = useMutation({
     mutationFn: () =>
@@ -2794,10 +2823,41 @@ function ListingForm({
         </div>
         <div>
           <label className={labelCls} htmlFor="listing-channel-link">Channel Link (for View Channel button)</label>
-          <input id="listing-channel-link" type="url" className={inputCls} value={channelLink} onChange={(e) => setChannelLink(e.target.value)} placeholder="https://whatsapp.com/channel/…" />
-          <p className="mt-1.5 text-xs text-[var(--dim)]">Paste the real WhatsApp channel link. Visitors open it with the View Channel button. Leave blank until the link is ready — the button then shows "Link Coming Soon".</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="listing-channel-link"
+              type="url"
+              className={`${inputCls} min-w-0 flex-1`}
+              value={channelLink}
+              onChange={(e) => setChannelLink(e.target.value)}
+              onBlur={(e) => void fetchImageFromLink(e.target.value)}
+              onPaste={(e) => {
+                const pasted = e.clipboardData.getData("text");
+                if (pasted) setTimeout(() => void fetchImageFromLink(pasted), 0);
+              }}
+              placeholder="https://whatsapp.com/channel/…"
+            />
+            <button
+              type="button"
+              className={`${btnGhost} shrink-0`}
+              disabled={fetchingImage || !channelLink.trim()}
+              onClick={() => { lastFetchedLinkRef.current = ""; manualImageRef.current = false; void fetchImageFromLink(channelLink); }}
+            >
+              {fetchingImage ? "Fetching…" : "Fetch Image"}
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--dim)]">Paste the real WhatsApp channel link — the channel image is fetched automatically and visitors open the channel with the View Channel button. Leave blank until the link is ready — the button then shows "Link Coming Soon".</p>
+          {imageStatus && (
+            <p className="mt-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-100" role="status">{imageStatus}</p>
+          )}
         </div>
-        <ImageUploadField id="listing-image" label="Listing Image (optional)" value={imageUrl} onChange={setImageUrl} />
+        <ImageUploadField
+          id="listing-image"
+          label="Listing Image (optional — auto-filled from the channel link)"
+          value={imageUrl}
+          onChange={(v) => { manualImageRef.current = Boolean(v); setImageUrl(v); }}
+          hint="Filled automatically from the channel link above. Upload your own JPG, PNG or WebP (up to 2 MB) to override it."
+        />
       </div>
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <div className="mt-6 flex gap-2">

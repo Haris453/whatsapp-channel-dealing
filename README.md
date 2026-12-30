@@ -142,6 +142,14 @@ prices and deal screenshots.
   example `https://whatsapp.com/channel/…`). View Channel then opens that
   link in a new tab. Until a link is added, the button shows
   "View Channel — Link Coming Soon" and cannot be clicked.
+- **Automatic channel image:** When you paste a WhatsApp channel link in
+  Admin Panel → Listings, the channel's picture is fetched automatically
+  from the link and previewed as the listing image (or tap **Fetch
+  Image**). Saving a listing with a channel link but no image also fills
+  the image automatically. The fetched picture is stored in the
+  database. If no image can be fetched, a message explains and manual
+  upload still works. Uploading your own image always overrides the
+  automatic one.
 - **Image upload:** Listings, blog posts, deal-gallery screenshots and
   the popup ad all have an **Upload Image** option in the Admin Panel
   (JPG, PNG or WebP, up to 2 MB), or you can paste an `https://` image

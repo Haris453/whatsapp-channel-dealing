@@ -81,6 +81,10 @@ export interface Actions {
     };
     response: { popup: PopupOut };
   };
+  fetchChannelImage: {
+    request: { token: string; channelLink: string };
+    response: { imageUrl: string };
+  };
   saveListing: {
     request: {
       token: string; id?: number; title: string; category: Category;
