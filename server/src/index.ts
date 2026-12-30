@@ -287,6 +287,32 @@ server.on("error", (err: NodeJS.ErrnoException) => {
   throw err;
 });
 
+// Owner account status for the server logs ONLY (never exposed on the
+// website or API): if the owner forgets which email address the admin
+// account was created with, they can read it here in the hosting logs
+// (on Render: your service, then Logs).
+function logOwnerAccountStatus() {
+  try {
+    const row = sqlite
+      .prepare("SELECT email FROM users WHERE is_admin = 1 ORDER BY id ASC LIMIT 1")
+      .get() as { email?: string } | undefined;
+    console.log("");
+    console.log("==================================================");
+    if (row?.email) {
+      console.log("  OWNER ACCOUNT EMAIL: " + row.email);
+      console.log("  Sign in at /ah-admin-panel with this email.");
+      console.log("  Forgot the password? Use \"Forgot owner");
+      console.log("  password?\" with your recovery code.");
+    } else {
+      console.log("  OWNER ACCOUNT: not created yet.");
+      console.log("  Open /ah-admin-panel, create the owner account,");
+      console.log("  then enter the setup code to activate admin.");
+    }
+    console.log("==================================================");
+    console.log("");
+  } catch {}
+}
+
 server.listen(PORT, () => {
   console.log("==================================================");
   console.log("  AH WhatsApp Channel Dealing is running.");
@@ -295,5 +321,5 @@ server.listen(PORT, () => {
   console.log("  Press Ctrl+C in this window to stop the server.");
   console.log("==================================================");
   console.log(`Database: ${DB_PATH}`);
-
+  logOwnerAccountStatus();
 });

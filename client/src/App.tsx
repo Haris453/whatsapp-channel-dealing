@@ -3080,8 +3080,9 @@ function OwnerRecoveryCard({ onDone }: { onDone: () => void }) {
         <ShieldCheck className="h-7 w-7 text-emerald-300" />
         <p className="font-display mt-2 font-extrabold">Owner password reset successfully.</p>
         <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
-          All previous sessions have been signed out. Please sign in above with your new password,
-          and store it somewhere safe this time.
+          All previous sessions have been signed out. Please sign in above with your owner email
+          address (see "OWNER ACCOUNT EMAIL" in your hosting logs) and your new password, and store
+          the password somewhere safe this time.
         </p>
         <button type="button" className={`${btnGhost} mt-4`} onClick={onDone}>
           Back to Sign In
@@ -3095,7 +3096,6 @@ function OwnerRecoveryCard({ onDone }: { onDone: () => void }) {
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
-        if (!email.trim()) return setError("Please enter the owner email address.");
         if (!code.trim()) return setError("Please enter your owner recovery code.");
         if (newPassword.length < 6) return setError("Password must be at least 6 characters.");
         if (newPassword !== confirmPassword)
@@ -3107,14 +3107,16 @@ function OwnerRecoveryCard({ onDone }: { onDone: () => void }) {
         <Lock className="h-5 w-5 text-emerald-300" /> Reset Owner Password
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
-        Enter the owner email address and your private recovery code, then choose a new password.
-        You will find the recovery code in your hosting logs (on Render: your service, then Logs —
-        look for "OWNER SETUP / RECOVERY CODE"), or in the ADMIN_SETUP_CODE environment variable if
-        you set one. Never share that code with anyone.
+        Enter your private recovery code, then choose a new password. If you have forgotten which
+        email address you used for the owner account, simply leave the email field blank. You will
+        find both the owner email address and the recovery code in your hosting logs (on Render:
+        your service, then Logs — look for "OWNER ACCOUNT EMAIL" and "OWNER SETUP / RECOVERY
+        CODE"), or use the ADMIN_SETUP_CODE environment variable if you set one. Never share that
+        code with anyone.
       </p>
       <div className="mt-4 space-y-3">
         <div>
-          <label className={labelCls} htmlFor="recovery-email">Owner email address</label>
+          <label className={labelCls} htmlFor="recovery-email">Owner email address (optional)</label>
           <input
             id="recovery-email"
             {...FIELDS.resetOwnerPassword.email}
@@ -3122,7 +3124,7 @@ function OwnerRecoveryCard({ onDone }: { onDone: () => void }) {
             className={inputCls}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="Leave blank if you forgot it"
             autoComplete="username"
           />
         </div>

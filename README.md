@@ -40,9 +40,13 @@ Then open the site in your browser: http://localhost:3000
 4. Once an administrator exists, no new administrator can be claimed. The
    same code then works as your **owner password-recovery code**: if you
    forget the owner password, open `/ah-admin-panel`, choose
-   **Forgot owner password?**, and enter the owner email, the recovery code
-   (from the server logs, or your `ADMIN_SETUP_CODE` value) and a new
-   password. Several wrong attempts pause recovery for a short time.
+   **Forgot owner password?**, and enter the recovery code (from the server
+   logs, or your `ADMIN_SETUP_CODE` value) and a new password. The email
+   field is optional — leave it blank if you forgot which email address
+   you used. On every start the server logs also print
+   `OWNER ACCOUNT EMAIL: ...` (or say the owner account is not created
+   yet), so you can always check the owner email in your hosting logs.
+   Several wrong attempts pause recovery for a short time.
 
 Note: on the original live website, administrator access was granted through
 the owner's sign-in. That sign-in does not exist on your own hosting, which

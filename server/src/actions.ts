@@ -750,9 +750,11 @@ export const Actions = {
 
   resetOwnerPassword: defineAction({
     description:
-      "Owner password recovery: the existing administrator resets a forgotten password using the private owner recovery code (the ADMIN_SETUP_CODE value, or the code printed in the server logs). Only an existing admin account can be reset — this never creates or promotes an account. All existing sessions are invalidated.",
+      "Owner password recovery: the existing administrator resets a forgotten password using the private owner recovery code (the ADMIN_SETUP_CODE value, or the code printed in the server logs). The email address is optional — if it is left blank and the recovery code is correct, the existing owner account is reset; a wrong email address is rejected. Only an existing admin account can be reset — this never creates or promotes an account. All existing sessions are invalidated.",
     request: z.object({
-      email: emailField,
+      // Optional: blank means "I forgot which email I used" — the correct
+      // recovery code alone then resets the existing owner account.
+      email: z.string().trim().toLowerCase().max(120).optional().default(""),
       code: z.string().trim().min(4).max(60),
       newPassword: z.string().min(6, "Password must be at least 6 characters").max(100),
       confirmPassword: z.string().min(6).max(100),
@@ -762,17 +764,25 @@ export const Actions = {
       if (args.newPassword !== args.confirmPassword) {
         throw new Error("The new passwords do not match. Please enter the same password twice.");
       }
-      assertCodeNotLocked(args.email);
+      const lockKey = args.email || "__owner_recovery__";
+      assertCodeNotLocked(lockKey);
       const db = ctx.db<typeof schema>();
-      const rows = await db.select().from(schema.users).where(eq(schema.users.email, args.email)).limit(1);
+      const rows = args.email
+        ? await db.select().from(schema.users).where(eq(schema.users.email, args.email)).limit(1)
+        : await db
+            .select()
+            .from(schema.users)
+            .where(eq(schema.users.isAdmin, 1))
+            .orderBy(asc(schema.users.id))
+            .limit(1);
       const user = rows[0];
       const recoveryCode = process.env.ADMIN_SETUP_CODE ?? "";
       const codeOk = recoveryCode !== "" && (await timingSafeEqualText(args.code, recoveryCode));
       if (!user || user.isAdmin !== 1 || !codeOk) {
-        recordCodeFailure(args.email);
+        recordCodeFailure(lockKey);
         throw new Error("Incorrect email address or recovery code.");
       }
-      clearCodeFailures(args.email);
+      clearCodeFailures(lockKey);
       const salt = randomHex(16);
       await db
         .update(schema.users)
