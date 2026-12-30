@@ -896,7 +896,7 @@ export function App() {
               title="Promotion Packages"
               sub="Promote your channel on larger, established channels and gain genuine followers."
             />
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {listings
                 .filter((l) => l.category === "promotion")
                 .map((l, i) => (
@@ -943,7 +943,7 @@ export function App() {
                 title="Channel Services"
                 sub="From setup to growth — professional services for your channel and your business."
               />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {listings
                   .filter((l) => l.category === "whatsapp-services")
                   .map((l) => (
@@ -957,7 +957,7 @@ export function App() {
                   title="Get Your Own Telegram Bot"
                   sub="Welcome bots, auto-reply bots, and order bots — legitimate bots only, built for your group, channel, or business."
                 />
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {listings
                     .filter((l) => l.category === "telegram-bot")
                     .map((l) => (
@@ -983,7 +983,7 @@ export function App() {
 
           {/* ---------- Sell your channel ---------- */}
           <section id="sell" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14">
-            <div className="grid items-start gap-8 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
               <div className="reveal">
                 <p className="font-display text-xs font-bold tracking-[0.25em] text-emerald-300 uppercase">Sell Your Channel</p>
                 <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
@@ -1027,7 +1027,7 @@ export function App() {
                 sub="Screenshots from our completed deals, so you can trade with confidence."
               />
               {gallery.length === 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {[1, 2, 3].map((n) => (
                     <div
                       key={n}
@@ -1042,7 +1042,7 @@ export function App() {
                   ))}
                 </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {gallery.map((g) => (
                     <figure key={g.id} className={`${cardCls} reveal overflow-hidden`}>
                       {g.imageUrl ? (
@@ -1071,7 +1071,7 @@ export function App() {
               title="Guides & Tips"
               sub="In-depth guides on channel dealing, promotion, and account safety."
             />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {blog.map((post) => (
                 <article key={post.id} className={`${cardCls} reveal flex flex-col p-6`}>
                   <div className="flex items-center gap-2">
@@ -1115,7 +1115,7 @@ export function App() {
                 title="Avoid Scams. Stay Secure."
                 sub="Protecting your account is the most important part of every deal."
               />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   {
                     icon: <Lock className="h-6 w-6" />,
@@ -1424,7 +1424,7 @@ export function App() {
             </div>
             <div className="mt-8 rounded-2xl border border-[var(--border)] bg-black/30 p-4 text-sm text-[var(--dim)]">
               Have a question? Email us at{" "}
-              <a className="font-bold text-emerald-300" href={`mailto:${CONTACT_EMAIL}`}>
+              <a className="font-bold break-all text-emerald-300" href={`mailto:${CONTACT_EMAIL}`}>
                 {CONTACT_EMAIL}
               </a>
             </div>
@@ -1906,7 +1906,7 @@ function Dashboard({
             value: rs(orders.reduce((s, o) => s + o.totalPkr, 0)),
           },
         ].map((s) => (
-          <div key={s.label} className={`${cardCls} reveal revealed p-6`}>
+          <div key={s.label} className={`${cardCls} reveal revealed w-full min-w-0 p-5 sm:p-6`}>
             <span className="text-emerald-300">{s.icon}</span>
             <p className="font-display mt-3 text-2xl font-extrabold">{s.value}</p>
             <p className="text-sm text-[var(--dim)]">{s.label}</p>
@@ -1927,7 +1927,7 @@ function Dashboard({
         ) : (
           <div className="mt-4 space-y-3">
             {orders.map((o) => (
-              <article key={o.id} className={`${cardCls} reveal revealed p-5`}>
+              <article key={o.id} className={`${cardCls} reveal revealed w-full min-w-0 p-4 sm:p-5`}>
                 <div className="flex flex-wrap items-center gap-3">
                   <p className="font-display font-extrabold">Order #{o.id}</p>
                   <StatusBadge status={o.status} />
@@ -1936,7 +1936,7 @@ function Dashboard({
                 </div>
                 <ul className="mt-3 space-y-1 text-sm text-[var(--dim)]">
                   {o.items.map((i) => (
-                    <li key={i.listingId} className="flex justify-between gap-3">
+                    <li key={i.listingId} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
                       <span>{i.title} × {i.qty}</span>
                       <span>{rs(i.pricePkr * i.qty)}</span>
                     </li>
@@ -1989,7 +1989,7 @@ function AdminSectionHeader({ title, desc, count }: { title: string; desc: strin
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
       <div>
-        <h2 className="font-display text-2xl font-extrabold">{title}</h2>
+        <h2 className="font-display text-xl font-extrabold break-words sm:text-2xl">{title}</h2>
         <p className="mt-1 max-w-2xl text-sm text-[var(--dim)]">{desc}</p>
       </div>
       {count && <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-xs font-extrabold text-emerald-200">{count}</span>}
@@ -1999,7 +1999,7 @@ function AdminSectionHeader({ title, desc, count }: { title: string; desc: strin
 
 function AdminEmpty({ title, desc }: { title: string; desc: string }) {
   return (
-    <div className={`${cardCls} px-6 py-12 text-center`}>
+    <div className={`${cardCls} w-full min-w-0 px-5 py-12 text-center sm:px-6`}>
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300">
         <ClipboardList className="h-7 w-7" />
       </span>
@@ -2011,12 +2011,12 @@ function AdminEmpty({ title, desc }: { title: string; desc: string }) {
 
 function AdminStat({ label, value, hint, icon, onClick }: { label: string; value: string; hint: string; icon: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`${cardCls} group p-5 text-left transition hover:border-emerald-400/60 hover:bg-emerald-400/[0.04]`}>
+    <button type="button" onClick={onClick} className={`${cardCls} group w-full min-w-0 p-5 text-left transition hover:border-emerald-400/60 hover:bg-emerald-400/[0.04]`}>
       <span className="flex items-center justify-between gap-3">
         <span className="text-[11px] font-extrabold tracking-[0.14em] text-[var(--dim)] uppercase">{label}</span>
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300 transition group-hover:scale-105">{icon}</span>
       </span>
-      <span className="font-display mt-3 block text-3xl font-extrabold">{value}</span>
+      <span className="font-display mt-3 block text-3xl font-extrabold break-words">{value}</span>
       <span className="mt-1 block text-xs text-[var(--dim)]">{hint}</span>
     </button>
   );
@@ -2111,21 +2111,21 @@ function AdminPanel({
   const newSell = d ? d.sellRequests.filter((r) => r.status === "new").length : 0;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-      <div className={`${cardCls} relative overflow-hidden p-6 sm:p-8`}>
-        <div className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl" />
+    <main className="mx-auto w-full max-w-7xl overflow-x-clip px-3 py-6 sm:px-4 sm:py-10">
+      <div className={`${cardCls} relative overflow-hidden p-5 sm:p-8`}>
+        <div className="pointer-events-none absolute -top-24 right-0 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl" />
         <div className="relative flex flex-wrap items-center gap-4">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-400/10 text-emerald-300 shadow-[0_0_24px_rgba(0,230,118,0.25)]">
             <ShieldCheck className="h-7 w-7" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-extrabold tracking-[0.22em] text-emerald-300 uppercase">Administrator Dashboard</p>
-            <h1 className="font-display mt-1 text-3xl font-extrabold sm:text-4xl">Admin <span className="grad-text">Panel</span></h1>
+            <h1 className="font-display mt-1 text-2xl font-extrabold break-words sm:text-4xl">Admin <span className="grad-text">Panel</span></h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[var(--dim)]">Manage listings, orders, sell requests, blog posts, the deal gallery, and the popup advertisement from one secure place.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={btnGhost} onClick={() => { refresh(); showToast("Admin data refreshed."); }}>Refresh Data</button>
-            <button type="button" className={btnPrimary} onClick={onBack}>View Website</button>
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <button type="button" className={`${btnGhost} flex-1 sm:flex-none`} onClick={() => { refresh(); showToast("Admin data refreshed."); }}>Refresh Data</button>
+            <button type="button" className={`${btnPrimary} flex-1 sm:flex-none`} onClick={onBack}>View Website</button>
           </div>
         </div>
         {d && (pendingOrders > 0 || newSell > 0) && (
@@ -2143,15 +2143,15 @@ function AdminPanel({
         </div>
       )}
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
-        <nav className={`${cardCls} p-3 lg:sticky lg:top-24`} aria-label="Admin sections">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
+        <nav className={`${cardCls} w-full min-w-0 p-3 lg:sticky lg:top-24`} aria-label="Admin sections">
           <p className="hidden px-3 pt-2 pb-3 text-[11px] font-extrabold tracking-[0.18em] text-[var(--dim)] uppercase lg:block">Management</p>
-          <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label="Admin sections">
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-col" role="tablist" aria-label="Admin sections">
             {tabs.map((t) => (
               <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
                 onClick={() => { setTab(t.key); setSearch(""); setConfirmKey(""); }}
-                className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition lg:w-full ${tab === t.key ? "bg-gradient-to-r from-emerald-400 to-teal-500 text-[#03130a] shadow-[0_8px_24px_rgba(0,230,118,0.25)]" : "text-[var(--dim)] hover:bg-white/[0.04] hover:text-emerald-200"}`}>
-                {t.icon}<span className="flex-1 text-left">{t.label}</span>
+                className={`flex w-full min-w-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-[13px] leading-tight font-bold transition sm:text-sm lg:w-full ${tab === t.key ? "bg-gradient-to-r from-emerald-400 to-teal-500 text-[#03130a] shadow-[0_8px_24px_rgba(0,230,118,0.25)]" : "text-[var(--dim)] hover:bg-white/[0.04] hover:text-emerald-200"}`}>
+                {t.icon}<span className="min-w-0 flex-1 text-left break-words">{t.label}</span>
                 {typeof t.count === "number" && <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${tab === t.key ? "bg-black/20 text-[#03130a]" : t.alert ? "bg-amber-400/20 text-amber-200" : "bg-white/[0.06] text-[var(--dim)]"}`}>{t.count}</span>}
               </button>
             ))}
@@ -2159,9 +2159,9 @@ function AdminPanel({
           <p className="mt-3 hidden border-t border-[var(--border)] px-3 pt-3 pb-2 text-xs leading-relaxed text-[var(--dim)] lg:block">Changes you save here appear on the live website immediately.</p>
         </nav>
 
-        <section className="min-w-0">
+        <section className="w-full min-w-0 max-w-full">
       {data.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Loading admin data">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Loading admin data">
           {[0,1,2,3].map((i) => <div key={i} className={`${cardCls} animate-pulse p-5`}><div className="h-3 w-24 rounded bg-white/10" /><div className="mt-4 h-9 w-16 rounded bg-white/10" /><div className="mt-3 h-3 w-32 rounded bg-white/[0.06]" /></div>)}
           <p className="text-sm text-[var(--dim)] sm:col-span-2 xl:col-span-4">Loading your dashboard…</p>
         </div>
@@ -2176,21 +2176,21 @@ function AdminPanel({
           {tab === "overview" && (
             <div>
               <AdminSectionHeader title="Overview" desc="A quick summary of your store. Select any card to open that section." count={d.popup.enabled ? "Popup ad: ON" : "Popup ad: OFF"} />
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <AdminStat label="Active Listings" value={String(d.listings.filter((l) => l.active).length)} hint={`${d.listings.length} total \u2022 ${d.listings.filter((l) => l.isSample).length} sample`} icon={<ShoppingBag className="h-5 w-5" />} onClick={() => setTab("listings")} />
                 <AdminStat label="Orders" value={String(d.orders.length)} hint={`${pendingOrders} pending \u2022 ${rs(revenue)} completed`} icon={<ClipboardList className="h-5 w-5" />} onClick={() => setTab("orders")} />
                 <AdminStat label="Sell Requests" value={String(d.sellRequests.length)} hint={`${newSell} new to review`} icon={<TrendingUp className="h-5 w-5" />} onClick={() => setTab("sell")} />
                 <AdminStat label="Registered Users" value={String(d.users.length)} hint={`${d.blog.length} blog posts \u2022 ${d.gallery.length} gallery items`} icon={<Users className="h-5 w-5" />} onClick={() => setTab("users")} />
               </div>
-              <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
-                <div className={`${cardCls} p-5`}>
+              <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+                <div className={`${cardCls} w-full min-w-0 p-4 sm:p-5`}>
                   <div className="flex items-center justify-between gap-3"><h3 className="font-display text-lg font-extrabold">Recent Orders</h3><button type="button" className="text-sm font-bold text-emerald-300 hover:underline" onClick={() => setTab("orders")}>View all</button></div>
                   {d.orders.length === 0 ? <p className="py-8 text-center text-sm text-[var(--dim)]">No orders yet. New orders will appear here.</p> : (
                     <ul className="mt-4 divide-y divide-[var(--border)]">{d.orders.slice(0,5).map((o) => (
                       <li key={o.id} className="flex flex-wrap items-center gap-2 py-3 text-sm"><span className="font-bold">Order #{o.id}</span><StatusBadge status={o.status} /><span className="text-[var(--dim)]">{o.customerName}</span><span className="ml-auto font-bold text-[var(--gold)]">{rs(o.totalPkr)}</span></li>))}
                     </ul>)}
                 </div>
-                <div className={`${cardCls} p-5`}>
+                <div className={`${cardCls} w-full min-w-0 p-4 sm:p-5`}>
                   <div className="flex items-center justify-between gap-3"><h3 className="font-display text-lg font-extrabold">Recent Sell Requests</h3><button type="button" className="text-sm font-bold text-emerald-300 hover:underline" onClick={() => setTab("sell")}>View all</button></div>
                   {d.sellRequests.length === 0 ? <p className="py-8 text-center text-sm text-[var(--dim)]">No sell requests yet. New requests will appear here.</p> : (
                     <ul className="mt-4 divide-y divide-[var(--border)]">{d.sellRequests.slice(0,5).map((r) => (
@@ -2198,9 +2198,9 @@ function AdminPanel({
                     </ul>)}
                 </div>
               </div>
-              <div className={`${cardCls} mt-6 flex flex-wrap items-center gap-4 p-5`}>
+              <div className={`${cardCls} mt-6 flex flex-wrap items-center gap-4 p-4 sm:p-5`}>
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><Megaphone className="h-5 w-5" /></span>
-                <div className="min-w-0 flex-1"><p className="font-display font-extrabold">Popup Advertisement</p><p className="truncate text-sm text-[var(--dim)]">{d.popup.enabled ? `Live after sign-in: ${d.popup.title}` : "Currently switched off. Turn it on to show an offer after sign-in."}</p></div>
+                <div className="min-w-0 flex-1"><p className="font-display font-extrabold">Popup Advertisement</p><p className="text-sm break-words text-[var(--dim)]">{d.popup.enabled ? `Live after sign-in: ${d.popup.title}` : "Currently switched off. Turn it on to show an offer after sign-in."}</p></div>
                 <button type="button" className={btnGhost} onClick={() => setTab("popup")}>Manage Popup</button>
               </div>
             </div>
@@ -2216,7 +2216,7 @@ function AdminPanel({
           {tab === "listings" && (
             <div>
               <AdminSectionHeader title="Listings" desc="Add, edit, hide, or delete marketplace listings. Sample listings stay clearly marked until you replace them with real offers." count={`${d.listings.length} listings`} />
-              <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <ListingForm
                 key={editListing ? `edit-${editListing.id}` : "new"}
                 token={token}
@@ -2230,9 +2230,9 @@ function AdminPanel({
               <div className="space-y-3">
                 <label className="relative block"><Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--dim)]" /><input className={`${inputCls} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search listings by title or category\u2026" aria-label="Search listings" /></label>
                 {d.listings.filter((l) => match(l.title, CATEGORY_META[l.category].label)).map((l) => (
-                  <article key={l.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display truncate font-bold">
+                  <article key={l.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`} >
+                    <div className="w-full min-w-0 flex-1 basis-full sm:w-auto sm:basis-auto">
+                      <p className="font-display font-bold break-words sm:truncate">
                         {l.title}{" "}
                         {l.isSample && <span className="ml-1 rounded-full border border-amber-400/50 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">SAMPLE</span>}
                         {!l.active && <span className="ml-1 rounded-full border border-red-400/50 px-2 py-0.5 text-[10px] font-extrabold text-red-300">HIDDEN</span>}
@@ -2271,7 +2271,7 @@ function AdminPanel({
             <div className="space-y-3">
               {d.orders.filter((o) => match(o.id, o.customerName, o.customerEmail, o.status)).length === 0 && <AdminEmpty title="No orders found" desc={q ? "No order matches your search." : "No orders have been received yet. New orders will appear here automatically."} />}
               {d.orders.filter((o) => match(o.id, o.customerName, o.customerEmail, o.status)).map((o) => (
-                <article key={o.id} className={`${cardCls} reveal revealed p-5`}>
+                <article key={o.id} className={`${cardCls} reveal revealed w-full min-w-0 p-4 sm:p-5`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="font-display font-extrabold">Order #{o.id}</p>
                     <StatusBadge status={o.status} />
@@ -2280,13 +2280,13 @@ function AdminPanel({
                   </div>
                   <p className="mt-2 text-sm">
                     {o.customerName} •{" "}
-                    <a className="font-bold text-emerald-300" href={`mailto:${o.customerEmail}?subject=${encodeURIComponent(`Order #${o.id} — AH WhatsApp Channel Dealing`)}`}>
+                    <a className="font-bold break-all text-emerald-300" href={`mailto:${o.customerEmail}?subject=${encodeURIComponent(`Order #${o.id} — AH WhatsApp Channel Dealing`)}`}>
                       {o.customerEmail}
                     </a>
                   </p>
                   <ul className="mt-2 space-y-1 text-sm text-[var(--dim)]">
                     {o.items.map((i) => (
-                      <li key={i.listingId} className="flex justify-between gap-3">
+                      <li key={i.listingId} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
                         <span>{i.title} × {i.qty}</span>
                         <span>{rs(i.pricePkr * i.qty)}</span>
                       </li>
@@ -2297,7 +2297,7 @@ function AdminPanel({
                     <label className="text-xs font-bold text-[var(--dim)]" htmlFor={`order-status-${o.id}`}>Status</label>
                     <select
                       id={`order-status-${o.id}`}
-                      className={`${inputCls} w-44`}
+                      className={`${inputCls} w-full min-w-0 flex-1 sm:w-44 sm:flex-none`}
                       value={o.status}
                       onChange={(e) => orderStatus.mutate({ id: o.id, status: e.target.value as typeof o.status })}
                     >
@@ -2320,7 +2320,7 @@ function AdminPanel({
             <div className="space-y-3">
               {d.sellRequests.filter((r) => match(r.channelName, r.name, r.email, r.status)).length === 0 && <AdminEmpty title="No sell requests found" desc={q ? "No sell request matches your search." : "No sell requests have been received yet. New requests will appear here automatically."} />}
               {d.sellRequests.filter((r) => match(r.channelName, r.name, r.email, r.status)).map((s) => (
-                <article key={s.id} className={`${cardCls} reveal revealed p-5`}>
+                <article key={s.id} className={`${cardCls} reveal revealed w-full min-w-0 p-4 sm:p-5`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="font-display font-extrabold">{s.channelName}</p>
                     <StatusBadge status={s.status} />
@@ -2329,7 +2329,7 @@ function AdminPanel({
                   </div>
                   <p className="mt-2 text-sm">
                     {s.name} •{" "}
-                    <a className="font-bold text-emerald-300" href={`mailto:${s.email}?subject=${encodeURIComponent(`About your channel "${s.channelName}"`)}`}>
+                    <a className="font-bold break-all text-emerald-300" href={`mailto:${s.email}?subject=${encodeURIComponent(`About your channel "${s.channelName}"`)}`}>
                       {s.email}
                     </a>
                     {s.followers && <span className="text-[var(--dim)]"> • {s.followers} followers</span>}
@@ -2347,7 +2347,7 @@ function AdminPanel({
                     <label className="text-xs font-bold text-[var(--dim)]" htmlFor={`sell-status-${s.id}`}>Status</label>
                     <select
                       id={`sell-status-${s.id}`}
-                      className={`${inputCls} w-44`}
+                      className={`${inputCls} w-full min-w-0 flex-1 sm:w-44 sm:flex-none`}
                       value={s.status}
                       onChange={(e) => sellStatus.mutate({ id: s.id, status: e.target.value as typeof s.status })}
                     >
@@ -2366,7 +2366,7 @@ function AdminPanel({
           {tab === "blog" && (
             <div>
               <AdminSectionHeader title="Blog" desc="Publish helpful guides for buyers and sellers. Good articles also support your AdSense application." count={`${d.blog.length} posts`} />
-              <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <BlogForm
                 key={editBlog ? `edit-${editBlog.id}` : "new"}
                 token={token}
@@ -2379,9 +2379,9 @@ function AdminPanel({
               />
               <div className="space-y-3">
                 {d.blog.map((b) => (
-                  <article key={b.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display truncate font-bold">
+                  <article key={b.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`} >
+                    <div className="w-full min-w-0 flex-1 basis-full sm:w-auto sm:basis-auto">
+                      <p className="font-display font-bold break-words sm:truncate">
                         {b.title}
                         {b.isSample && <span className="ml-2 rounded-full border border-amber-400/50 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">SAMPLE</span>}
                       </p>
@@ -2413,7 +2413,7 @@ function AdminPanel({
           {tab === "gallery" && (
             <div>
               <AdminSectionHeader title="Deal Gallery" desc="Show real deal screenshots to build buyer trust. Only upload screenshots you have permission to share." count={`${d.gallery.length} items`} />
-              <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <GalleryForm
                 key={editGallery ? `edit-${editGallery.id}` : "new"}
                 token={token}
@@ -2427,10 +2427,10 @@ function AdminPanel({
               <div className="space-y-3">
                 {d.gallery.length === 0 && <AdminEmpty title="Gallery is empty" desc="Placeholder cards are shown on the website for now. Add a real deal screenshot using the form." />}
                 {d.gallery.map((g) => (
-                  <article key={g.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
+                  <article key={g.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`} >
                     {g.imageUrl && <img src={g.imageUrl} alt={g.title} className="h-14 w-20 rounded-xl object-cover" />}
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display truncate font-bold">{g.title}</p>
+                    <div className="w-full min-w-0 flex-1 basis-full sm:w-auto sm:basis-auto">
+                      <p className="font-display font-bold break-words sm:truncate">{g.title}</p>
                       <p className="truncate text-xs text-[var(--dim)]">{g.caption || fmtDate(g.createdAt)}</p>
                     </div>
                     <button type="button" className={btnGhost} onClick={() => setEditGallery(g)} aria-label={`Edit gallery item: ${g.title}`}>
@@ -2462,16 +2462,16 @@ function AdminPanel({
             <div className="space-y-3">
               {d.users.filter((u) => match(u.name, u.email)).length === 0 && <AdminEmpty title="No users found" desc={q ? "No user matches your search." : "No registered users yet."} />}
               {d.users.filter((u) => match(u.name, u.email)).map((u) => (
-                <article key={u.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/10 font-display font-extrabold text-emerald-300">
+                <article key={u.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`} >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/10 font-display font-extrabold text-emerald-300">
                     {u.name.charAt(0).toUpperCase()}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display truncate font-bold">
+                  <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-auto">
+                    <p className="font-display font-bold break-words">
                       {u.name}
-                      {u.isAdmin && <span className="ml-2 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-extrabold text-black">ADMIN</span>}
+                      {u.isAdmin && <span className="ml-2 inline-block rounded-full bg-[var(--gold)] px-2 py-0.5 align-middle text-[10px] font-extrabold text-black">ADMIN</span>}
                     </p>
-                    <p className="truncate text-xs text-[var(--dim)]">{u.email} • Member since {fmtDate(u.createdAt)}</p>
+                    <p className="text-xs break-all text-[var(--dim)]">{u.email} • Member since {fmtDate(u.createdAt)}</p>
                   </div>
                 </article>
               ))}
@@ -2524,9 +2524,9 @@ function PopupForm({
   });
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <form
-        className={`${cardCls} reveal revealed p-6`}
+        className={`${cardCls} reveal revealed w-full min-w-0 p-5 sm:p-6`}
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           setError("");
@@ -2560,7 +2560,7 @@ function PopupForm({
             <label className={labelCls} htmlFor="popup-image">Image URL (optional)</label>
             <input id="popup-image" {...FIELDS.savePopup.imageUrl} className={inputCls} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://… (leave blank to use the AH logo)" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={labelCls} htmlFor="popup-btn">Button text</label>
               <input id="popup-btn" {...FIELDS.savePopup.buttonText} className={inputCls} value={buttonText} onChange={(e) => setButtonText(e.target.value)} placeholder="e.g. View Offer" />
@@ -2647,7 +2647,7 @@ function ListingForm({
 
   return (
     <form
-      className={`${cardCls} reveal revealed p-6`}
+      className={`${cardCls} reveal revealed w-full min-w-0 p-5 sm:p-6`}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
@@ -2674,7 +2674,7 @@ function ListingForm({
           <label className={labelCls} htmlFor="listing-desc">Description</label>
           <textarea id="listing-desc" {...FIELDS.saveListing.description} className={inputCls} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={"Write the details. For a promotion package, start each feature on its own line with '•'."} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className={labelCls} htmlFor="listing-price">Price (Rs) *</label>
             <input id="listing-price" type="number" min={0} className={inputCls} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="15000" />
@@ -2744,7 +2744,7 @@ function BlogForm({
 
   return (
     <form
-      className={`${cardCls} reveal revealed p-6`}
+      className={`${cardCls} reveal revealed w-full min-w-0 p-5 sm:p-6`}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");
@@ -2820,7 +2820,7 @@ function GalleryForm({
 
   return (
     <form
-      className={`${cardCls} reveal revealed p-6`}
+      className={`${cardCls} reveal revealed w-full min-w-0 p-5 sm:p-6`}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         setError("");

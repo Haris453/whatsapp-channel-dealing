@@ -188,3 +188,21 @@ input, select, textarea {
     transform: none;
   }
 }
+
+/* Mobile fit: nothing may push the page wider than the phone screen */
+html, body, #root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+.grid > *, .flex > * {
+  min-width: 0;
+}
+input, select, textarea, button {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .tile { border-radius: 1.25rem; }
+  h1, h2, h3, p, span, a, li, label {
+    overflow-wrap: break-word;
+  }
+}
