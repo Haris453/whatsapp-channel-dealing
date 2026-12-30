@@ -1,0 +1,190 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Sora", system-ui, sans-serif;
+}
+
+/* AH WhatsApp Channel Dealing — dark black-shark premium theme (always dark,
+   as requested), emerald/teal current over near-black depths. */
+:root {
+  color-scheme: dark;
+  --bg: #050807;
+  --surface: #0b1512;
+  --surface-2: #10201a;
+  --text: #eafff3;
+  --dim: #9db8ab;
+  --border: #1d332a;
+  --accent: #00e676;
+  --accent-2: #00bfa5;
+  --gold: #f5c451;
+  --on-accent: #03130a;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+img, video, svg {
+  max-width: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Animated emerald gradient text */
+.grad-text {
+  background: linear-gradient(90deg, #f4fff8, #c9d6cf, #00e676, #25d366, #e8f5ee, #00bfa5, #f4fff8);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: grad-slide 6s ease-in-out infinite;
+}
+@keyframes grad-slide {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Floating (hero shark, chips, cards) */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.floaty { animation: floaty 5s ease-in-out infinite; }
+.floaty-slow { animation: floaty 8s ease-in-out infinite; }
+
+/* Marquee ticker */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+/* Scroll reveal (transform only — content stays visible/operable) */
+.reveal {
+  transform: translateY(24px);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.revealed {
+  transform: translateY(0);
+}
+
+/* Pop-in for modals / popup ad */
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.92) translateY(16px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.pop-in { animation: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in { animation: fade-in 0.25s ease both; }
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.slide-in-right { animation: slide-in-right 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Glowing pulse ring on primary CTAs */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.45), 0 8px 30px rgba(0, 230, 118, 0.25); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 230, 118, 0), 0 8px 38px rgba(0, 230, 118, 0.45); }
+}
+.glow-pulse { animation: glow-pulse 2.6s ease-in-out infinite; }
+
+/* Tilt/lift tiles */
+.tile {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+  will-change: transform;
+}
+.tile:hover {
+  transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+  border-color: rgba(0, 230, 118, 0.55);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 230, 118, 0.14);
+}
+
+/* Rising bubbles backdrop */
+.bubbles {
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(0, 230, 118, 0.13) 0 90px, transparent 130px),
+    radial-gradient(circle at 88% 12%, rgba(0, 191, 165, 0.12) 0 120px, transparent 170px),
+    radial-gradient(circle at 70% 85%, rgba(37, 211, 102, 0.08) 0 100px, transparent 150px);
+}
+
+input, select, textarea {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floaty, .floaty-slow, .marquee-track, .grad-text, .glow-pulse,
+  .pop-in, .fade-in, .slide-in-right {
+    animation: none;
+  }
+  .reveal {
+    transform: none;
+    transition: none;
+  }
+  html { scroll-behavior: auto; }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+
+/* Phone display bilkul clear: iOS par input zoom na ho, text na kate */
+@media (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+  .tile:hover {
+    transform: none;
+  }
+}

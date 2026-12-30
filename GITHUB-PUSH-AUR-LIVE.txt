@@ -1,0 +1,37 @@
+AH WhatsApp Channel Dealing — GitHub par push + live karna
+==========================================================
+
+YE ZIP GITHUB KE LIYE TAYYAR HAI. Isi folder ko repo banana hai.
+Purani zip ke andar wale source-code folder ko push MAT karna —
+us mein .gitignore nahi thi aur paths parent folder ki taraf thay.
+
+STEP 1: GitHub par khaali PRIVATE repo banao
+  Naam: ah-whatsapp-channel-dealing
+  README / .gitignore / license kuch add mat karo.
+
+STEP 2: Is zip ko unzip karo, us folder mein terminal kholo, phir:
+  git init
+  git add .
+  git commit -m "AH WhatsApp Channel Dealing website"
+  git branch -M main
+  git remote add origin https://github.com/TUMHARA-USERNAME/ah-whatsapp-channel-dealing.git
+  git push -u origin main
+
+  .gitignore pehle se lagi hai: node_modules, dist, .env aur
+  database GitHub par NAHI jayenge. .env kabhi push mat karna.
+
+STEP 3: Render par live karo (GitHub Pages par nahi chalegi,
+kyunke backend Node.js hai)
+  render.com -> New -> Web Service -> apna GitHub repo connect karo
+  Build Command:  npm install && npm run build
+  Start Command:  npm start
+  Environment Variable: ADMIN_SETUP_CODE = apna khufiya code
+
+STEP 4: Database mehfooz rakho
+  Accounts/orders data/app.db mein save hote hain. Render par
+  persistent disk lagao aur DATABASE_PATH ko us disk ke path par
+  set karo, warna restart par data ur sakta hai.
+
+Admin Panel sirf alag path se khulta hai:
+  https://tumhari-site/ah-admin-panel
+Ye path aur setup code kisi ko mat bhejna.
