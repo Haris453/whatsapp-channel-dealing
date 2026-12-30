@@ -30,6 +30,8 @@ import {
   Sparkles,
   Star,
   Trash2,
+  Upload,
+  ExternalLink,
   TrendingUp,
   User as UserIcon,
   Users,
@@ -101,6 +103,73 @@ const btnGhost =
 const cardCls =
   "tile rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 shadow-[0_10px_40px_rgba(0,0,0,0.45)]";
 
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+// Admin image picker: upload a JPG/PNG/WebP file (max 2 MB) or paste an
+// https image URL. Uploaded files are stored as data URIs in the database.
+function ImageUploadField({
+  id, label, value, onChange, hint,
+}: {
+  id: string; label: string; value: string;
+  onChange: (v: string) => void; hint?: string;
+}) {
+  const [err, setErr] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const isUpload = value.startsWith("data:image/");
+  const pick = (file: File | undefined) => {
+    setErr("");
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setErr("Please choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setErr("Image is too large. Please upload an image up to 2 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => onChange(String(reader.result ?? ""));
+    reader.onerror = () => setErr("The image could not be read. Please try another file.");
+    reader.readAsDataURL(file);
+  };
+  return (
+    <div>
+      <label className={labelCls} htmlFor={id}>{label}</label>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={`${btnGhost} flex-1`} onClick={() => fileRef.current?.click()}>
+          <Upload className="h-4 w-4" /> {isUpload ? "Change Image" : "Upload Image"}
+        </button>
+        {value && (
+          <button type="button" className="rounded-xl border border-red-400/40 px-4 py-2.5 text-sm font-bold text-red-300 transition hover:bg-red-400/10" onClick={() => { onChange(""); setErr(""); }}>
+            Remove
+          </button>
+        )}
+      </div>
+      <input
+        ref={fileRef}
+        id={id}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        aria-label={label}
+        onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
+      />
+      <input
+        className={`${inputCls} mt-2`}
+        value={isUpload ? "" : value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="…or paste an https:// image URL"
+        aria-label={`${label} URL`}
+      />
+      <p className="mt-1.5 text-xs text-[var(--dim)]">{hint ?? "JPG, PNG or WebP, up to 2 MB. The image is saved with the listing."}</p>
+      {err && <p className="mt-2 rounded-xl border border-red-400/40 bg-red-400/10 px-3 py-2 text-sm text-red-200" role="alert">{err}</p>}
+      {value && (
+        <img src={value} alt="Image preview" className="mt-3 aspect-[16/9] w-full rounded-2xl border border-[var(--border)] object-cover" />
+      )}
+    </div>
+  );
+}
+
 function SectionHeading({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) {
   return (
     <div className="reveal mb-8 text-center">
@@ -133,6 +202,24 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
+function ViewChannelButton({ listing }: { listing: Listing }) {
+  return listing.channelLink ? (
+    <a
+      className={`${btnGhost} mt-2 w-full border-emerald-400/50 text-emerald-200 hover:bg-emerald-400/15`}
+      href={listing.channelLink}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`View channel: ${listing.title}`}
+    >
+      <ExternalLink className="h-4 w-4" /> View Channel
+    </a>
+  ) : (
+    <button type="button" className={`${btnGhost} mt-2 w-full cursor-not-allowed opacity-50`} disabled aria-label={`View channel link coming soon: ${listing.title}`}>
+      <ExternalLink className="h-4 w-4" /> View Channel — Link Coming Soon
+    </button>
+  );
+}
+
 function ListingCard({
   listing,
   onAdd,
@@ -145,11 +232,14 @@ function ListingCard({
   const meta = CATEGORY_META[listing.category];
   return (
     <article className={`${cardCls} reveal flex flex-col overflow-hidden`}>
-      <div className={`relative bg-gradient-to-br ${meta.grad} flex h-32 items-end justify-between p-4`}>
-        <div className="floaty flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/30 bg-black/50 text-emerald-300 shadow-[0_0_24px_rgba(0,230,118,0.25)]">
+      <div className={`relative bg-gradient-to-br ${meta.grad} flex h-32 items-end justify-between overflow-hidden p-4`}>
+        {listing.imageUrl && (
+          <img src={listing.imageUrl} alt={listing.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        )}
+        <div className="floaty relative flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/30 bg-black/50 text-emerald-300 shadow-[0_0_24px_rgba(0,230,118,0.25)]">
           {meta.icon}
         </div>
-        <div className="flex flex-col items-end gap-1.5">
+        <div className="relative flex flex-col items-end gap-1.5">
           {listing.badge && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[11px] font-extrabold text-black">
               <Star className="h-3 w-3" /> {listing.badge}
@@ -185,6 +275,7 @@ function ListingCard({
             <Zap className="h-4 w-4" /> Buy Now
           </button>
         </div>
+        <ViewChannelButton listing={listing} />
       </div>
     </article>
   );
@@ -909,6 +1000,7 @@ export function App() {
                         {l.badge}
                       </span>
                     )}
+                    {l.imageUrl && <img src={l.imageUrl} alt={l.title} className="-mx-6 -mt-6 mb-4 aspect-[16/9] w-[calc(100%+3rem)] max-w-none object-cover" loading="lazy" />}
                     <Megaphone className="h-8 w-8 text-emerald-300" />
                     <h3 className="font-display mt-3 text-xl font-extrabold">{l.title}</h3>
                     {l.isSample && <p className="mt-1 text-xs font-bold text-amber-300">Sample package — live rates coming soon</p>}
@@ -930,6 +1022,7 @@ export function App() {
                     <button type="button" className={`${btnPrimary} mt-6 w-full`} onClick={() => buyNow(l)} aria-label={`Choose package: ${l.title}`}>
                       Choose This Package <ArrowRight className="h-4 w-4" />
                     </button>
+                    <ViewChannelButton listing={l} />
                   </article>
                 ))}
             </div>
@@ -1073,7 +1166,9 @@ export function App() {
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {blog.map((post) => (
-                <article key={post.id} className={`${cardCls} reveal flex flex-col p-6`}>
+                <article key={post.id} className={`${cardCls} reveal flex flex-col overflow-hidden`}>
+                  {post.imageUrl && <img src={post.imageUrl} alt={post.title} className="aspect-[16/9] w-full object-cover" loading="lazy" />}
+                  <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-center gap-2">
                     <span className="rounded-full bg-emerald-400/12 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-emerald-300 uppercase">
                       {post.tag}
@@ -1093,6 +1188,7 @@ export function App() {
                   >
                     Read Full Article <ArrowRight className="h-4 w-4" />
                   </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -1407,6 +1503,7 @@ export function App() {
                 <span className="rounded-full bg-emerald-400/12 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-emerald-300 uppercase">
                   {blogReader.tag}
                 </span>
+                {blogReader.imageUrl && <img src={blogReader.imageUrl} alt={blogReader.title} className="mb-4 aspect-[16/9] w-full rounded-2xl object-cover" />}
                 <h2 className="font-display mt-3 text-2xl leading-tight font-extrabold">{blogReader.title}</h2>
                 <p className="mt-2 text-xs text-[var(--dim)]">{fmtDate(blogReader.createdAt)} • AH WhatsApp Channel Dealing</p>
               </div>
@@ -2556,10 +2653,7 @@ function PopupForm({
             <label className={labelCls} htmlFor="popup-body">Advertisement text</label>
             <textarea id="popup-body" {...FIELDS.savePopup.bodyText} className={inputCls} rows={3} value={bodyText} onChange={(e) => setBodyText(e.target.value)} placeholder="Describe the offer…" />
           </div>
-          <div>
-            <label className={labelCls} htmlFor="popup-image">Image URL (optional)</label>
-            <input id="popup-image" {...FIELDS.savePopup.imageUrl} className={inputCls} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://… (leave blank to use the AH logo)" />
-          </div>
+          <ImageUploadField id="popup-image" label="Advertisement Image (optional)" value={imageUrl} onChange={setImageUrl} hint="Upload an image (JPG, PNG or WebP, up to 2 MB), or leave blank to use the AH logo." />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={labelCls} htmlFor="popup-btn">Button text</label>
@@ -2622,6 +2716,8 @@ function ListingForm({
   const [price, setPrice] = useState(initial ? String(initial.pricePkr) : "");
   const [followers, setFollowers] = useState(initial?.followers ?? "");
   const [badge, setBadge] = useState(initial?.badge ?? "");
+  const [channelLink, setChannelLink] = useState(initial?.channelLink ?? "");
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [active, setActive] = useState(initial?.active ?? true);
   const [error, setError] = useState("");
 
@@ -2636,6 +2732,8 @@ function ListingForm({
         pricePkr: Math.max(0, Math.floor(Number(price) || 0)),
         followers: followers.trim(),
         badge: badge.trim(),
+        channelLink: channelLink.trim(),
+        imageUrl: imageUrl.trim(),
         active,
       }),
     onSuccess: () => {
@@ -2652,6 +2750,8 @@ function ListingForm({
         e.preventDefault();
         setError("");
         if (title.trim().length < 2) return setError("Please enter a title.");
+        if (channelLink.trim() && !/^https:\/\/[^\s]+$/i.test(channelLink.trim()))
+          return setError("Channel link must be a valid https:// link (for example https://whatsapp.com/channel/…).");
         save.mutate();
       }}
     >
@@ -2687,11 +2787,17 @@ function ListingForm({
             <label className={labelCls} htmlFor="listing-badge">Badge (optional)</label>
             <input id="listing-badge" {...FIELDS.saveListing.badge} className={inputCls} value={badge} onChange={(e) => setBadge(e.target.value)} placeholder="Hot Deal / Popular" />
           </div>
-          <label className="flex cursor-pointer items-end gap-2.5 pb-2.5 text-sm font-semibold">
+          <label className="flex cursor-pointer items-center gap-2.5 pb-2.5 text-sm font-semibold sm:items-end">
             <input type="checkbox" className="h-5 w-5 accent-emerald-400" checked={active} onChange={(e) => setActive(e.target.checked)} aria-label="Show this listing on the website" />
             Show on website
           </label>
         </div>
+        <div>
+          <label className={labelCls} htmlFor="listing-channel-link">Channel Link (for View Channel button)</label>
+          <input id="listing-channel-link" type="url" className={inputCls} value={channelLink} onChange={(e) => setChannelLink(e.target.value)} placeholder="https://whatsapp.com/channel/…" />
+          <p className="mt-1.5 text-xs text-[var(--dim)]">Paste the real WhatsApp channel link. Visitors open it with the View Channel button. Leave blank until the link is ready — the button then shows "Link Coming Soon".</p>
+        </div>
+        <ImageUploadField id="listing-image" label="Listing Image (optional)" value={imageUrl} onChange={setImageUrl} />
       </div>
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <div className="mt-6 flex gap-2">
@@ -2723,6 +2829,7 @@ function BlogForm({
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [tag, setTag] = useState(initial?.tag ?? "Guide");
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [error, setError] = useState("");
 
   const save = useMutation({
@@ -2734,6 +2841,7 @@ function BlogForm({
         excerpt: excerpt.trim(),
         body: body.trim(),
         tag: tag.trim() || "Guide",
+        imageUrl: imageUrl.trim(),
       }),
     onSuccess: () => {
       showToast(initial ? "Blog post updated." : "Blog post published.");
@@ -2766,6 +2874,7 @@ function BlogForm({
           <label className={labelCls} htmlFor="blog-excerpt">Short excerpt</label>
           <textarea id="blog-excerpt" {...FIELDS.saveBlogPost.excerpt} className={inputCls} rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
         </div>
+        <ImageUploadField id="blog-image" label="Blog Image (optional)" value={imageUrl} onChange={setImageUrl} />
         <div>
           <label className={labelCls} htmlFor="blog-body">Full article</label>
           <textarea id="blog-body" {...FIELDS.saveBlogPost.body} className={inputCls} rows={8} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write the article here — leave a blank line between paragraphs." />
@@ -2830,7 +2939,7 @@ function GalleryForm({
     >
       <h2 className="font-display text-xl font-extrabold">{initial ? "Edit Gallery Item" : "Add Deal Screenshot"}</h2>
       <p className="mt-1 text-sm text-[var(--dim)]">
-        Paste the image URL of the screenshot. Never show anyone\u2019s private information (phone number, OTP) in a screenshot.
+        Upload the screenshot image. Never show anyone\u2019s private information (phone number, OTP) in a screenshot.
       </p>
       <div className="mt-4 space-y-4">
         <div>
@@ -2841,13 +2950,7 @@ function GalleryForm({
           <label className={labelCls} htmlFor="gallery-caption">Caption</label>
           <input id="gallery-caption" {...FIELDS.saveGalleryItem.caption} className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="A short description of the deal" />
         </div>
-        <div>
-          <label className={labelCls} htmlFor="gallery-image">Image URL</label>
-          <input id="gallery-image" {...FIELDS.saveGalleryItem.imageUrl} className={inputCls} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" />
-        </div>
-        {imageUrl.trim() && (
-          <img src={imageUrl.trim()} alt="Gallery preview" className="aspect-[4/3] w-full rounded-2xl border border-[var(--border)] object-cover" />
-        )}
+        <ImageUploadField id="gallery-image" label="Screenshot Image" value={imageUrl} onChange={setImageUrl} hint="Upload the deal screenshot (JPG, PNG or WebP, up to 2 MB), or paste an https:// image URL." />
       </div>
       {error && <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">{error}</p>}
       <div className="mt-6 flex gap-2">

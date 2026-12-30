@@ -12,6 +12,7 @@ export interface PopupOut {
 export interface ListingOut {
   id: number; title: string; category: Category; description: string;
   pricePkr: number; followers: string; badge: string;
+  channelLink: string; imageUrl: string;
   isSample: boolean; active: boolean; createdAt: string;
 }
 export interface OrderItemOut { listingId: number; title: string; pricePkr: number; qty: number }
@@ -27,7 +28,7 @@ export interface SellOut {
 }
 export interface BlogOut {
   id: number; title: string; excerpt: string; body: string;
-  tag: string; isSample: boolean; createdAt: string;
+  tag: string; imageUrl: string; isSample: boolean; createdAt: string;
 }
 export interface GalleryOut {
   id: number; title: string; caption: string; imageUrl: string; createdAt: string;
@@ -84,13 +85,13 @@ export interface Actions {
     request: {
       token: string; id?: number; title: string; category: Category;
       description?: string; pricePkr: number; followers?: string;
-      badge?: string; active?: boolean;
+      badge?: string; channelLink?: string; imageUrl?: string; active?: boolean;
     };
     response: { listing: ListingOut };
   };
   deleteListing: { request: { token: string; id: number }; response: { ok: boolean } };
   saveBlogPost: {
-    request: { token: string; id?: number; title: string; excerpt?: string; body?: string; tag?: string };
+    request: { token: string; id?: number; title: string; excerpt?: string; body?: string; tag?: string; imageUrl?: string };
     response: { post: BlogOut };
   };
   deleteBlogPost: { request: { token: string; id: number }; response: { ok: boolean } };

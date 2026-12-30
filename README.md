@@ -132,3 +132,20 @@ prices and deal screenshots.
 - `server/src/index.ts` — the Node.js server (static files plus the `/actions` API, using the built-in `node:sqlite`; no native modules required)
 - Admin Panel path: `/ah-admin-panel` (not linked from the main website)
 - `.env.example` — example environment variables
+
+## Channel Links and Image Uploads (Admin Panel)
+
+- **View Channel button:** Every listing card (channels, promotion
+  packages, WhatsApp services and Telegram bots) shows Add to Cart,
+  Buy Now and **View Channel**. In Admin Panel → Listings, paste the real
+  channel link in **Channel Link** (must be an `https://` link, for
+  example `https://whatsapp.com/channel/…`). View Channel then opens that
+  link in a new tab. Until a link is added, the button shows
+  "View Channel — Link Coming Soon" and cannot be clicked.
+- **Image upload:** Listings, blog posts, deal-gallery screenshots and
+  the popup ad all have an **Upload Image** option in the Admin Panel
+  (JPG, PNG or WebP, up to 2 MB), or you can paste an `https://` image
+  URL instead. Uploaded images are stored inside the database, so they
+  are not lost when the hosting file system resets — but on Render's
+  free tier the database itself can still reset on redeploy/restart, so
+  keep copies of your images and use a persistent disk for the live site.

@@ -37,6 +37,8 @@ export const listings = sqliteTable("listings", {
   pricePkr: integer("price_pkr").notNull().default(0),
   followers: text("followers").notNull().default(""),
   badge: text("badge").notNull().default(""),
+  channelLink: text("channel_link").notNull().default(""),
+  imageUrl: text("image_url").notNull().default(""),
   isSample: integer("is_sample").notNull().default(0),
   active: integer("active").notNull().default(1),
   createdAt: createdAt(),
@@ -80,6 +82,7 @@ export const blogPosts = sqliteTable("blog_posts", {
   excerpt: text("excerpt").notNull().default(""),
   body: text("body").notNull().default(""),
   tag: text("tag").notNull().default("Guide"),
+  imageUrl: text("image_url").notNull().default(""),
   isSample: integer("is_sample").notNull().default(0),
   createdAt: createdAt(),
 });

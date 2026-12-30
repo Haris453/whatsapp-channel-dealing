@@ -91,6 +91,8 @@ CREATE TABLE IF NOT EXISTS listings (
   price_pkr INTEGER NOT NULL DEFAULT 0,
   followers TEXT NOT NULL DEFAULT '',
   badge TEXT NOT NULL DEFAULT '',
+  channel_link TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
   is_sample INTEGER NOT NULL DEFAULT 0,
   active INTEGER NOT NULL DEFAULT 1,
   created_at INTEGER NOT NULL
@@ -125,6 +127,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   excerpt TEXT NOT NULL DEFAULT '',
   body TEXT NOT NULL DEFAULT '',
   tag TEXT NOT NULL DEFAULT 'Guide',
+  image_url TEXT NOT NULL DEFAULT '',
   is_sample INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
@@ -145,6 +148,13 @@ CREATE TABLE IF NOT EXISTS popup_settings (
   button_link TEXT NOT NULL DEFAULT ''
 );
 `);
+
+// Add columns to databases created before channel links / image uploads.
+for (const stmt of [
+  "ALTER TABLE listings ADD COLUMN channel_link TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE listings ADD COLUMN image_url TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE blog_posts ADD COLUMN image_url TEXT NOT NULL DEFAULT ''",
+]) { try { sqlite.exec(stmt); } catch {} }
 
 // Legacy sample copy cleanup: older databases may still hold sample text
 // that referenced the admin panel. Strip those hints from public copy.
@@ -199,7 +209,7 @@ const server = createServer(async (req, res) => {
     let raw = "";
     req.on("data", (chunk) => {
       raw += chunk;
-      if (raw.length > 1_000_000) req.destroy();
+      if (raw.length > 6_000_000) req.destroy(); // allows a 2 MB uploaded image (base64)
     });
     req.on("end", async () => {
       try {

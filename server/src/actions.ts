@@ -26,6 +26,16 @@ const emailField = z
   .max(120)
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please enter a valid email address");
 const tokenField = z.string().min(10).max(200);
+const channelLinkField = z.string().trim().max(500).default("").refine(
+  (v) => v === "" || /^https:\/\/[^\s]+$/i.test(v),
+  "Channel link must be a valid https:// link (for example https://whatsapp.com/channel/…).",
+);
+// Image: an https URL, or an uploaded image stored as a data URI in the
+// database (so it survives filesystem resets). Max ~2 MB file.
+const imageField = z.string().trim().max(2_900_000, "Image is too large. Please upload an image up to 2 MB.").default("").refine(
+  (v) => v === "" || /^https:\/\/[^\s]+$/i.test(v) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v),
+  "Please upload a JPG, PNG or WebP image (up to 2 MB), or paste an https:// image URL.",
+);
 const categoryField = z.enum(["channels", "promotion", "whatsapp-services", "telegram-bot"]);
 
 const userOut = z.object({
@@ -50,6 +60,8 @@ const listingOut = z.object({
   pricePkr: z.number(),
   followers: z.string(),
   badge: z.string(),
+  channelLink: z.string(),
+  imageUrl: z.string(),
   isSample: z.boolean(),
   active: z.boolean(),
   createdAt: z.string(),
@@ -88,6 +100,7 @@ const blogOut = z.object({
   excerpt: z.string(),
   body: z.string(),
   tag: z.string(),
+  imageUrl: z.string(),
   isSample: z.boolean(),
   createdAt: z.string(),
 });
@@ -212,6 +225,8 @@ const pubListing = (l: ListingRow) => ({
   pricePkr: l.pricePkr,
   followers: l.followers,
   badge: l.badge,
+  channelLink: l.channelLink,
+  imageUrl: l.imageUrl,
   isSample: l.isSample === 1,
   active: l.active === 1,
   createdAt: l.createdAt.toISOString(),
@@ -244,6 +259,7 @@ const pubBlog = (b: BlogRow) => ({
   excerpt: b.excerpt,
   body: b.body,
   tag: b.tag,
+  imageUrl: b.imageUrl,
   isSample: b.isSample === 1,
   createdAt: b.createdAt.toISOString(),
 });
@@ -838,7 +854,7 @@ export const Actions = {
       enabled: z.boolean(),
       title: z.string().trim().max(120),
       bodyText: z.string().trim().max(600),
-      imageUrl: z.string().trim().max(600),
+      imageUrl: imageField,
       buttonText: z.string().trim().max(60),
       buttonLink: z.string().trim().max(600),
     }),
@@ -876,6 +892,8 @@ export const Actions = {
       pricePkr: z.number().int().min(0).max(100_000_000),
       followers: z.string().trim().max(60).default(""),
       badge: z.string().trim().max(40).default(""),
+      channelLink: channelLinkField,
+      imageUrl: imageField,
       active: z.boolean().default(true),
     }),
     response: z.object({ listing: listingOut }),
@@ -889,6 +907,8 @@ export const Actions = {
         pricePkr: args.pricePkr,
         followers: args.followers,
         badge: args.badge,
+        channelLink: args.channelLink,
+        imageUrl: args.imageUrl,
         active: args.active ? 1 : 0,
         isSample: 0,
       };
@@ -922,12 +942,13 @@ export const Actions = {
       excerpt: z.string().trim().max(400).default(""),
       body: z.string().trim().max(8000).default(""),
       tag: z.string().trim().max(40).default("Guide"),
+      imageUrl: imageField,
     }),
     response: z.object({ post: blogOut }),
     async handler(ctx, args) {
       await requireAdmin(ctx, args.token);
       const db = ctx.db<typeof schema>();
-      const values = { title: args.title, excerpt: args.excerpt, body: args.body, tag: args.tag, isSample: 0 };
+      const values = { title: args.title, excerpt: args.excerpt, body: args.body, tag: args.tag, imageUrl: args.imageUrl, isSample: 0 };
       const [row] = args.id
         ? await db.update(schema.blogPosts).set(values).where(eq(schema.blogPosts.id, args.id)).returning()
         : await db.insert(schema.blogPosts).values(values).returning();
@@ -956,7 +977,7 @@ export const Actions = {
       id: z.number().int().positive().optional(),
       title: z.string().trim().min(2, "Please enter a title").max(140),
       caption: z.string().trim().max(400).default(""),
-      imageUrl: z.string().trim().max(600).default(""),
+      imageUrl: imageField,
     }),
     response: z.object({ item: galleryOut }),
     async handler(ctx, args) {
