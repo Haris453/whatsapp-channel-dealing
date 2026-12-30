@@ -218,7 +218,7 @@ const FAQS = [
 ];
 
 type View = "home" | "dashboard" | "policy";
-type AdminTab = "popup" | "listings" | "orders" | "sell" | "blog" | "gallery" | "users";
+type AdminTab = "overview" | "popup" | "listings" | "orders" | "sell" | "blog" | "gallery" | "users";
 
 export function App() {
   const qc = useQueryClient();
@@ -1985,6 +1985,43 @@ function Dashboard({
 
 // ---------------- Admin panel ----------------
 
+function AdminSectionHeader({ title, desc, count }: { title: string; desc: string; count?: string }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 className="font-display text-2xl font-extrabold">{title}</h2>
+        <p className="mt-1 max-w-2xl text-sm text-[var(--dim)]">{desc}</p>
+      </div>
+      {count && <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-xs font-extrabold text-emerald-200">{count}</span>}
+    </div>
+  );
+}
+
+function AdminEmpty({ title, desc }: { title: string; desc: string }) {
+  return (
+    <div className={`${cardCls} px-6 py-12 text-center`}>
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300">
+        <ClipboardList className="h-7 w-7" />
+      </span>
+      <p className="font-display mt-4 text-lg font-bold">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">{desc}</p>
+    </div>
+  );
+}
+
+function AdminStat({ label, value, hint, icon, onClick }: { label: string; value: string; hint: string; icon: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={`${cardCls} group p-5 text-left transition hover:border-emerald-400/60 hover:bg-emerald-400/[0.04]`}>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-[11px] font-extrabold tracking-[0.14em] text-[var(--dim)] uppercase">{label}</span>
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300 transition group-hover:scale-105">{icon}</span>
+      </span>
+      <span className="font-display mt-3 block text-3xl font-extrabold">{value}</span>
+      <span className="mt-1 block text-xs text-[var(--dim)]">{hint}</span>
+    </button>
+  );
+}
+
 function AdminPanel({
   token,
   onBack,
@@ -1995,7 +2032,8 @@ function AdminPanel({
   showToast: (m: string) => void;
 }) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<AdminTab>("popup");
+  const [tab, setTab] = useState<AdminTab>("overview");
+  const [search, setSearch] = useState("");
   const [editListing, setEditListing] = useState<Listing | null>(null);
   const [editBlog, setEditBlog] = useState<BlogPost | null>(null);
   const [editGallery, setEditGallery] = useState<AdminData["gallery"][number] | null>(null);
@@ -2055,76 +2093,130 @@ function AdminPanel({
     onError: onErr,
   });
 
-  const tabs: Array<[AdminTab, string]> = [
-    ["popup", "Popup Ad"],
-    ["listings", "Listings"],
-    ["orders", "Orders"],
-    ["sell", "Sell Requests"],
-    ["blog", "Blog"],
-    ["gallery", "Deal Gallery"],
-    ["users", "Users"],
-  ];
-
   const d = data.data;
+  const tabs: Array<{ key: AdminTab; label: string; icon: ReactNode; count?: number; alert?: boolean }> = [
+    { key: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
+    { key: "popup", label: "Popup Ad", icon: <Megaphone className="h-4 w-4" /> },
+    { key: "listings", label: "Listings", icon: <ShoppingBag className="h-4 w-4" />, count: d?.listings.length },
+    { key: "orders", label: "Orders", icon: <ClipboardList className="h-4 w-4" />, count: d?.orders.length, alert: !!d?.orders.some((o) => o.status === "pending") },
+    { key: "sell", label: "Sell Requests", icon: <TrendingUp className="h-4 w-4" />, count: d?.sellRequests.length, alert: !!d?.sellRequests.some((r) => r.status === "new") },
+    { key: "blog", label: "Blog", icon: <Newspaper className="h-4 w-4" />, count: d?.blog.length },
+    { key: "gallery", label: "Deal Gallery", icon: <ImageIcon className="h-4 w-4" />, count: d?.gallery.length },
+    { key: "users", label: "Users", icon: <Users className="h-4 w-4" />, count: d?.users.length },
+  ];
+  const q = search.trim().toLowerCase();
+  const match = (...vals: Array<string | number>) => !q || vals.join(" ").toLowerCase().includes(q);
+  const revenue = d ? d.orders.filter((o) => o.status === "completed").reduce((sum, o) => sum + o.totalPkr, 0) : 0;
+  const pendingOrders = d ? d.orders.filter((o) => o.status === "pending").length : 0;
+  const newSell = d ? d.sellRequests.filter((r) => r.status === "new").length : 0;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display flex items-center gap-2.5 text-3xl font-extrabold">
-          <ShieldCheck className="h-8 w-8 text-emerald-300" /> Admin <span className="grad-text">Panel</span>
-        </h1>
-        <button type="button" className={`${btnGhost} ml-auto`} onClick={onBack}>
-          Back to Website
-        </button>
-      </div>
-      <p className="mt-2 text-sm text-[var(--dim)]">
-        Manage the popup advertisement, listings, orders, sell requests, blog, and deal gallery from here.
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Admin sections">
-        {tabs.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`rounded-full px-4 py-2 text-sm font-bold transition ${
-              tab === key
-                ? "bg-gradient-to-r from-emerald-400 to-teal-500 text-[#03130a]"
-                : "border border-[var(--border)] bg-white/[0.03] text-[var(--dim)] hover:border-emerald-400/50 hover:text-emerald-200"
-            }`}
-          >
-            {label}
-            {key === "orders" && d ? ` (${d.orders.length})` : ""}
-            {key === "sell" && d ? ` (${d.sellRequests.length})` : ""}
-          </button>
-        ))}
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+      <div className={`${cardCls} relative overflow-hidden p-6 sm:p-8`}>
+        <div className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl" />
+        <div className="relative flex flex-wrap items-center gap-4">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-400/10 text-emerald-300 shadow-[0_0_24px_rgba(0,230,118,0.25)]">
+            <ShieldCheck className="h-7 w-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-extrabold tracking-[0.22em] text-emerald-300 uppercase">Administrator Dashboard</p>
+            <h1 className="font-display mt-1 text-3xl font-extrabold sm:text-4xl">Admin <span className="grad-text">Panel</span></h1>
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--dim)]">Manage listings, orders, sell requests, blog posts, the deal gallery, and the popup advertisement from one secure place.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btnGhost} onClick={() => { refresh(); showToast("Admin data refreshed."); }}>Refresh Data</button>
+            <button type="button" className={btnPrimary} onClick={onBack}>View Website</button>
+          </div>
+        </div>
+        {d && (pendingOrders > 0 || newSell > 0) && (
+          <div className="relative mt-5 flex flex-wrap gap-2 text-xs font-bold">
+            {pendingOrders > 0 && <button type="button" onClick={() => setTab("orders")} className="rounded-full border border-amber-400/50 bg-amber-400/10 px-3 py-1.5 text-amber-200">{pendingOrders} pending order{pendingOrders === 1 ? "" : "s"} need attention</button>}
+            {newSell > 0 && <button type="button" onClick={() => setTab("sell")} className="rounded-full border border-amber-400/50 bg-amber-400/10 px-3 py-1.5 text-amber-200">{newSell} new sell request{newSell === 1 ? "" : "s"} to review</button>}
+          </div>
+        )}
       </div>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2.5 text-sm text-red-200" role="alert">
-          {error}
-        </p>
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200" role="alert">
+          <p className="flex-1">{error}</p>
+          <button type="button" aria-label="Dismiss error" className="shrink-0 rounded-lg p-1 transition hover:bg-red-400/15" onClick={() => setError("")}><X className="h-4 w-4" /></button>
+        </div>
       )}
 
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[248px_minmax(0,1fr)]">
+        <nav className={`${cardCls} p-3 lg:sticky lg:top-24`} aria-label="Admin sections">
+          <p className="hidden px-3 pt-2 pb-3 text-[11px] font-extrabold tracking-[0.18em] text-[var(--dim)] uppercase lg:block">Management</p>
+          <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label="Admin sections">
+            {tabs.map((t) => (
+              <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
+                onClick={() => { setTab(t.key); setSearch(""); setConfirmKey(""); }}
+                className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold whitespace-nowrap transition lg:w-full ${tab === t.key ? "bg-gradient-to-r from-emerald-400 to-teal-500 text-[#03130a] shadow-[0_8px_24px_rgba(0,230,118,0.25)]" : "text-[var(--dim)] hover:bg-white/[0.04] hover:text-emerald-200"}`}>
+                {t.icon}<span className="flex-1 text-left">{t.label}</span>
+                {typeof t.count === "number" && <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${tab === t.key ? "bg-black/20 text-[#03130a]" : t.alert ? "bg-amber-400/20 text-amber-200" : "bg-white/[0.06] text-[var(--dim)]"}`}>{t.count}</span>}
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 hidden border-t border-[var(--border)] px-3 pt-3 pb-2 text-xs leading-relaxed text-[var(--dim)] lg:block">Changes you save here appear on the live website immediately.</p>
+        </nav>
+
+        <section className="min-w-0">
       {data.isPending ? (
-        <p className="py-16 text-center text-[var(--dim)]">Loading admin data…</p>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Loading admin data">
+          {[0,1,2,3].map((i) => <div key={i} className={`${cardCls} animate-pulse p-5`}><div className="h-3 w-24 rounded bg-white/10" /><div className="mt-4 h-9 w-16 rounded bg-white/10" /><div className="mt-3 h-3 w-32 rounded bg-white/[0.06]" /></div>)}
+          <p className="text-sm text-[var(--dim)] sm:col-span-2 xl:col-span-4">Loading your dashboard…</p>
+        </div>
       ) : data.isError || !d ? (
-        <div className="py-16 text-center">
-          <p className="text-[var(--dim)]">We could not load the admin data. Please try again.</p>
-          <button type="button" className={`${btnPrimary} mt-4`} onClick={() => void data.refetch()}>
-            Try Again
-          </button>
+        <div className={`${cardCls} px-6 py-14 text-center`}>
+          <p className="font-display text-lg font-bold">Dashboard could not be loaded</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">Your session may have expired, or the server is waking up. Please try again in a moment.</p>
+          <button type="button" className={`${btnPrimary} mt-5`} onClick={() => void data.refetch()}>Try Again</button>
         </div>
       ) : (
-        <div className="mt-6 pb-8">
+        <div className="pb-8">
+          {tab === "overview" && (
+            <div>
+              <AdminSectionHeader title="Overview" desc="A quick summary of your store. Select any card to open that section." count={d.popup.enabled ? "Popup ad: ON" : "Popup ad: OFF"} />
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <AdminStat label="Active Listings" value={String(d.listings.filter((l) => l.active).length)} hint={`${d.listings.length} total \u2022 ${d.listings.filter((l) => l.isSample).length} sample`} icon={<ShoppingBag className="h-5 w-5" />} onClick={() => setTab("listings")} />
+                <AdminStat label="Orders" value={String(d.orders.length)} hint={`${pendingOrders} pending \u2022 ${rs(revenue)} completed`} icon={<ClipboardList className="h-5 w-5" />} onClick={() => setTab("orders")} />
+                <AdminStat label="Sell Requests" value={String(d.sellRequests.length)} hint={`${newSell} new to review`} icon={<TrendingUp className="h-5 w-5" />} onClick={() => setTab("sell")} />
+                <AdminStat label="Registered Users" value={String(d.users.length)} hint={`${d.blog.length} blog posts \u2022 ${d.gallery.length} gallery items`} icon={<Users className="h-5 w-5" />} onClick={() => setTab("users")} />
+              </div>
+              <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+                <div className={`${cardCls} p-5`}>
+                  <div className="flex items-center justify-between gap-3"><h3 className="font-display text-lg font-extrabold">Recent Orders</h3><button type="button" className="text-sm font-bold text-emerald-300 hover:underline" onClick={() => setTab("orders")}>View all</button></div>
+                  {d.orders.length === 0 ? <p className="py-8 text-center text-sm text-[var(--dim)]">No orders yet. New orders will appear here.</p> : (
+                    <ul className="mt-4 divide-y divide-[var(--border)]">{d.orders.slice(0,5).map((o) => (
+                      <li key={o.id} className="flex flex-wrap items-center gap-2 py-3 text-sm"><span className="font-bold">Order #{o.id}</span><StatusBadge status={o.status} /><span className="text-[var(--dim)]">{o.customerName}</span><span className="ml-auto font-bold text-[var(--gold)]">{rs(o.totalPkr)}</span></li>))}
+                    </ul>)}
+                </div>
+                <div className={`${cardCls} p-5`}>
+                  <div className="flex items-center justify-between gap-3"><h3 className="font-display text-lg font-extrabold">Recent Sell Requests</h3><button type="button" className="text-sm font-bold text-emerald-300 hover:underline" onClick={() => setTab("sell")}>View all</button></div>
+                  {d.sellRequests.length === 0 ? <p className="py-8 text-center text-sm text-[var(--dim)]">No sell requests yet. New requests will appear here.</p> : (
+                    <ul className="mt-4 divide-y divide-[var(--border)]">{d.sellRequests.slice(0,5).map((r) => (
+                      <li key={r.id} className="flex flex-wrap items-center gap-2 py-3 text-sm"><span className="max-w-[55%] truncate font-bold">{r.channelName}</span><StatusBadge status={r.status} /><span className="ml-auto text-[var(--dim)]">{fmtDate(r.createdAt)}</span></li>))}
+                    </ul>)}
+                </div>
+              </div>
+              <div className={`${cardCls} mt-6 flex flex-wrap items-center gap-4 p-5`}>
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><Megaphone className="h-5 w-5" /></span>
+                <div className="min-w-0 flex-1"><p className="font-display font-extrabold">Popup Advertisement</p><p className="truncate text-sm text-[var(--dim)]">{d.popup.enabled ? `Live after sign-in: ${d.popup.title}` : "Currently switched off. Turn it on to show an offer after sign-in."}</p></div>
+                <button type="button" className={btnGhost} onClick={() => setTab("popup")}>Manage Popup</button>
+              </div>
+            </div>
+          )}
+
           {tab === "popup" && (
+            <div>
+              <AdminSectionHeader title="Popup Advertisement" desc="This advertisement appears once after a visitor signs in, before they reach their dashboard. Preview updates as you type." count={d.popup.enabled ? "Status: ON" : "Status: OFF"} />
             <PopupForm key={JSON.stringify(d.popup)} token={token} initial={d.popup} refresh={refresh} showToast={showToast} />
+            </div>
           )}
 
           {tab === "listings" && (
-            <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+            <div>
+              <AdminSectionHeader title="Listings" desc="Add, edit, hide, or delete marketplace listings. Sample listings stay clearly marked until you replace them with real offers." count={`${d.listings.length} listings`} />
+              <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <ListingForm
                 key={editListing ? `edit-${editListing.id}` : "new"}
                 token={token}
@@ -2136,7 +2228,8 @@ function AdminPanel({
                 showToast={showToast}
               />
               <div className="space-y-3">
-                {d.listings.map((l) => (
+                <label className="relative block"><Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--dim)]" /><input className={`${inputCls} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search listings by title or category\u2026" aria-label="Search listings" /></label>
+                {d.listings.filter((l) => match(l.title, CATEGORY_META[l.category].label)).map((l) => (
                   <article key={l.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
                     <div className="min-w-0 flex-1">
                       <p className="font-display truncate font-bold">
@@ -2152,9 +2245,12 @@ function AdminPanel({
                       <Pencil className="h-4 w-4" /> Edit
                     </button>
                     {confirmKey === `listing-${l.id}` ? (
+                      <>
                       <button type="button" className="rounded-xl bg-red-500 px-4 py-2.5 text-sm font-bold text-white" onClick={() => deleteListing.mutate(l.id)}>
                         Confirm Delete?
                       </button>
+                      <button type="button" className={btnGhost} onClick={() => setConfirmKey("")}>Cancel</button>
+                      </>
                     ) : (
                       <button type="button" className="rounded-xl border border-red-400/40 px-4 py-2.5 text-sm font-bold text-red-300 transition hover:bg-red-400/10" onClick={() => setConfirmKey(`listing-${l.id}`)} aria-label={`Delete listing: ${l.title}`}>
                         <Trash2 className="h-4 w-4" />
@@ -2162,15 +2258,19 @@ function AdminPanel({
                     )}
                   </article>
                 ))}
-                {d.listings.length === 0 && <p className="py-10 text-center text-[var(--dim)]">No listings yet. Add your first listing using the form.</p>}
+                {d.listings.filter((l) => match(l.title, CATEGORY_META[l.category].label)).length === 0 && <AdminEmpty title="No listings found" desc={q ? "No listing matches your search. Try a different keyword." : "Add your first listing using the form."} />}
+              </div>
               </div>
             </div>
           )}
 
           {tab === "orders" && (
+            <div>
+              <AdminSectionHeader title="Orders" desc="Review customer orders, contact buyers by email, and keep every order status up to date." count={`${d.orders.length} orders`} />
+              <label className="relative mb-4 block"><Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--dim)]" /><input className={`${inputCls} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or ID\u2026" aria-label="Search orders" /></label>
             <div className="space-y-3">
-              {d.orders.length === 0 && <p className="py-10 text-center text-[var(--dim)]">No orders have been received yet.</p>}
-              {d.orders.map((o) => (
+              {d.orders.filter((o) => match(o.id, o.customerName, o.customerEmail, o.status)).length === 0 && <AdminEmpty title="No orders found" desc={q ? "No order matches your search." : "No orders have been received yet. New orders will appear here automatically."} />}
+              {d.orders.filter((o) => match(o.id, o.customerName, o.customerEmail, o.status)).map((o) => (
                 <article key={o.id} className={`${cardCls} reveal revealed p-5`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="font-display font-extrabold">Order #{o.id}</p>
@@ -2210,12 +2310,16 @@ function AdminPanel({
                 </article>
               ))}
             </div>
+            </div>
           )}
 
           {tab === "sell" && (
+            <div>
+              <AdminSectionHeader title="Sell Requests" desc="Review channels offered for sale, contact sellers by email, and track each request." count={`${d.sellRequests.length} requests`} />
+              <label className="relative mb-4 block"><Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--dim)]" /><input className={`${inputCls} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email, or ID\u2026" aria-label="Search sell requests" /></label>
             <div className="space-y-3">
-              {d.sellRequests.length === 0 && <p className="py-10 text-center text-[var(--dim)]">No sell requests have been received yet.</p>}
-              {d.sellRequests.map((s) => (
+              {d.sellRequests.filter((r) => match(r.channelName, r.name, r.email, r.status)).length === 0 && <AdminEmpty title="No sell requests found" desc={q ? "No sell request matches your search." : "No sell requests have been received yet. New requests will appear here automatically."} />}
+              {d.sellRequests.filter((r) => match(r.channelName, r.name, r.email, r.status)).map((s) => (
                 <article key={s.id} className={`${cardCls} reveal revealed p-5`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="font-display font-extrabold">{s.channelName}</p>
@@ -2256,10 +2360,13 @@ function AdminPanel({
                 </article>
               ))}
             </div>
+            </div>
           )}
 
           {tab === "blog" && (
-            <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+            <div>
+              <AdminSectionHeader title="Blog" desc="Publish helpful guides for buyers and sellers. Good articles also support your AdSense application." count={`${d.blog.length} posts`} />
+              <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <BlogForm
                 key={editBlog ? `edit-${editBlog.id}` : "new"}
                 token={token}
@@ -2284,9 +2391,12 @@ function AdminPanel({
                       <Pencil className="h-4 w-4" /> Edit
                     </button>
                     {confirmKey === `blog-${b.id}` ? (
+                      <>
                       <button type="button" className="rounded-xl bg-red-500 px-4 py-2.5 text-sm font-bold text-white" onClick={() => deleteBlog.mutate(b.id)}>
                         Confirm Delete?
                       </button>
+                      <button type="button" className={btnGhost} onClick={() => setConfirmKey("")}>Cancel</button>
+                      </>
                     ) : (
                       <button type="button" className="rounded-xl border border-red-400/40 px-4 py-2.5 text-sm font-bold text-red-300 transition hover:bg-red-400/10" onClick={() => setConfirmKey(`blog-${b.id}`)} aria-label={`Delete blog post: ${b.title}`}>
                         <Trash2 className="h-4 w-4" />
@@ -2294,12 +2404,16 @@ function AdminPanel({
                     )}
                   </article>
                 ))}
+                {d.blog.length === 0 && <AdminEmpty title="No blog posts yet" desc="Write your first guide using the form." />}
+              </div>
               </div>
             </div>
           )}
 
           {tab === "gallery" && (
-            <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+            <div>
+              <AdminSectionHeader title="Deal Gallery" desc="Show real deal screenshots to build buyer trust. Only upload screenshots you have permission to share." count={`${d.gallery.length} items`} />
+              <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <GalleryForm
                 key={editGallery ? `edit-${editGallery.id}` : "new"}
                 token={token}
@@ -2311,11 +2425,7 @@ function AdminPanel({
                 showToast={showToast}
               />
               <div className="space-y-3">
-                {d.gallery.length === 0 && (
-                  <p className="py-10 text-center text-[var(--dim)]">
-                    The gallery is empty, so placeholder cards are shown on the website. Add a real deal screenshot using the form.
-                  </p>
-                )}
+                {d.gallery.length === 0 && <AdminEmpty title="Gallery is empty" desc="Placeholder cards are shown on the website for now. Add a real deal screenshot using the form." />}
                 {d.gallery.map((g) => (
                   <article key={g.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
                     {g.imageUrl && <img src={g.imageUrl} alt={g.title} className="h-14 w-20 rounded-xl object-cover" />}
@@ -2327,9 +2437,12 @@ function AdminPanel({
                       <Pencil className="h-4 w-4" /> Edit
                     </button>
                     {confirmKey === `gallery-${g.id}` ? (
+                      <>
                       <button type="button" className="rounded-xl bg-red-500 px-4 py-2.5 text-sm font-bold text-white" onClick={() => deleteGallery.mutate(g.id)}>
                         Confirm Delete?
                       </button>
+                      <button type="button" className={btnGhost} onClick={() => setConfirmKey("")}>Cancel</button>
+                      </>
                     ) : (
                       <button type="button" className="rounded-xl border border-red-400/40 px-4 py-2.5 text-sm font-bold text-red-300 transition hover:bg-red-400/10" onClick={() => setConfirmKey(`gallery-${g.id}`)} aria-label={`Delete gallery item: ${g.title}`}>
                         <Trash2 className="h-4 w-4" />
@@ -2338,12 +2451,17 @@ function AdminPanel({
                   </article>
                 ))}
               </div>
+              </div>
             </div>
           )}
 
           {tab === "users" && (
+            <div>
+              <AdminSectionHeader title="Users" desc="Everyone who has created an account on your website. The administrator account is marked with an ADMIN badge." count={`${d.users.length} users`} />
+              <label className="relative mb-4 block"><Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--dim)]" /><input className={`${inputCls} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search users by name or email\u2026" aria-label="Search users" /></label>
             <div className="space-y-3">
-              {d.users.map((u) => (
+              {d.users.filter((u) => match(u.name, u.email)).length === 0 && <AdminEmpty title="No users found" desc={q ? "No user matches your search." : "No registered users yet."} />}
+              {d.users.filter((u) => match(u.name, u.email)).map((u) => (
                 <article key={u.id} className={`${cardCls} reveal revealed flex flex-wrap items-center gap-3 p-4`}>
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/10 font-display font-extrabold text-emerald-300">
                     {u.name.charAt(0).toUpperCase()}
@@ -2358,9 +2476,12 @@ function AdminPanel({
                 </article>
               ))}
             </div>
+            </div>
           )}
         </div>
       )}
+        </section>
+      </div>
     </main>
   );
 }
